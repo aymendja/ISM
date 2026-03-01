@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University IMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">U</div>
+        <div class="logo-text">
+          <div class="logo-title">UIMS</div>
+          <div class="logo-sub">Identity Management</div>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">‹</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+      <a href="#" class="nav-item active" data-page="search">
+        <span class="nav-icon">⊞</span><span class="nav-label">Search Identities</span>
+      </a>
+      <a href="#" class="nav-item" data-page="create">
+        <span class="nav-icon">＋</span><span class="nav-label">Create Identity</span>
+      </a>
+      <a href="#" class="nav-item" data-page="lookup">
+        <span class="nav-icon">◎</span><span class="nav-label">Lookup by ID</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle">
+        <span class="theme-icon">☽</span>
+        <span class="nav-label" id="theme-label">Dark Mode</span>
+      </button>
+      <div class="api-status" id="apiStatus">
+        <span class="status-dot"></span>
+        <span class="nav-label" id="api-label">Connecting…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+    <div class="page" id="page-search">
+      <div id="search-root"></div>
+    </div>
+    <div class="page hidden" id="page-create">
+      <div id="create-root"></div>
+    </div>
+    <div class="page hidden" id="page-lookup">
+      <div id="lookup-root"></div>
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="api.js"></script>
+  <script src="forms.js"></script>
+  <script src="pages/search.js"></script>
+  <script src="pages/create.js"></script>
+  <script src="pages/lookup.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
