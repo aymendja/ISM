@@ -1,0 +1,40 @@
+// src/app.ts
+
+import express from 'express';
+import cors from 'cors';
+import { pool } from './db/pool';
+import { IdentityService } from './services/identity.service';
+import { IdentityController } from './controllers/identity.controller';
+import { buildIdentityRouter } from './routes/identity.routes';
+import { errorHandler } from './middleware/error.middleware';
+
+
+const app = express();
+
+app.use(cors())
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+
+// dependency injection
+const identityService     = new IdentityService(pool);
+const identityController  = new IdentityController(identityService);
+
+app.use('/api/identities', buildIdentityRouter(identityController));
+
+
+// health-check endpoint
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString()});
+});
+
+// 404 catch-all
+app.use((_res, res) => {
+  res.status(404).json({ status: 'ok', message: 'Route not found' });
+});
+
+// global error handler
+app.use(errorHandler);
+
+export default app;

@@ -1,0 +1,27 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: my_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql  ## PostgreSQL’s official docker image automatically runs all '.sql' files placed here
+
+volumes:
+  pgdata:
+
+## NOTE: 
+# Important: The SQL file only runs the first time (when the pgdata volume is empty).
+# If you restart the container, it will NOT run again.
+# If you want to rerun it run:
+# docker compose down -v   | -v removes the database volume
+# docker compose up
+
+# docker exec -it my_postgres psql -U admin -d mydb

@@ -1,0 +1,29 @@
+
+Request → Router → Controller → Service → Repository → PostgreSQL
+
+Router
+  - maps URL
+  - need a controller instance to call its method.
+
+
+Controller
+  - handles HTTP request 
+  - doesn't talk to DB directly
+  - need a service instace to call
+
+
+Service
+  - business logic
+  - need validators to validate input
+  - it talk to DB directly
+  - need a database connection
+
+Repository 
+  - all direct database queries live here.
+  - service use 
+
+PostgreSQL
+  - data access
+
+
+this injection called 'Manual dependency injection'
