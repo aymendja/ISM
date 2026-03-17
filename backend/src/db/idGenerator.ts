@@ -4,7 +4,7 @@
 // then calls the PostgreSQL next_identity_id() function to get the next ID.
 
 import { PoolClient } from "pg";
-import { IdentityType } from '../types/identity.types';
+import { IdentityType } from '../identity/types/identity.types';
 
 // --- prefix mapping
 // keep this in sync with the id_counters seed in scheme.sql

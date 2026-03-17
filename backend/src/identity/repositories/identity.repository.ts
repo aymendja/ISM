@@ -12,7 +12,7 @@ import {
   SearchQuery,
   IdentityStatus,
 } from '../types/identity.types';
-import { generateIdentityId } from '../db/idGenerator';
+import { generateIdentityId } from '../../db/idGenerator';
 
 // create 
 /**

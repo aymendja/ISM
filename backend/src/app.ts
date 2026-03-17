@@ -3,10 +3,10 @@
 import express from 'express';
 import cors from 'cors';
 import { pool } from './db/pool';
-import { IdentityService } from './services/identity.service';
-import { IdentityController } from './controllers/identity.controller';
-import { buildIdentityRouter } from './routes/identity.routes';
-import { errorHandler } from './middleware/error.middleware';
+import { IdentityService } from './identity/services/identity.service';
+import { IdentityController } from './identity/controllers/identity.controller';
+import { buildIdentityRouter } from './identity/routes/identity.routes';
+import { errorHandler } from './shared/middleware/error.middleware';
 
 
 const app = express();
