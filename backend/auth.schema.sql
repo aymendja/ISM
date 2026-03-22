@@ -220,7 +220,7 @@ RETURNS TRIGGER
 LANGUAGE plpgsql 
 AS $$
 BEGIN
-  NEW.updated_at := NOW() -- set the current time
+  NEW.updated_at := NOW(); -- set the current time
   RETURN NEW;             -- NEW = new row being updated
 END;
 $$;

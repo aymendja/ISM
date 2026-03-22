@@ -39,6 +39,11 @@ export const AUTH_CONFIG = {
     backupCodesCount: 8,
   },
 
+  encryption: {
+    key: process.env.TOTP_ENCRYPTION_KEY ?? 'CHANGE_ME_32_BYTE_KEY_IN_PROD!!', // 32 chars
+    algorithm: 'aes-256-gcm' as const,
+  },
+
   // JWT session
   session: {
     accessTokenExpiryMinutes: 60,
