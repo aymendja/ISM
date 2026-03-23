@@ -52,7 +52,7 @@ CREATE TABLE auth_accounts (
   
   -- lock management
   is_locked             BOOLEAN         NOT NULL DEFAULT FALSE,
-  locked_until          TIMESTAMPTZ,    -- NULL = permanent lock
+  locked_until          TIMESTAMPTZ,    -- NULL = permanent lock by admin
   locked_reason         TEXT,
   failed_attempts       SMALLINT        NOT NULL DEFAULT 0,
 
