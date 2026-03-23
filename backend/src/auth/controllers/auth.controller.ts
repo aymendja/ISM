@@ -97,13 +97,13 @@ export class AuthController {
 
   // TOTP setup confirmation (called during first L3/L4 login)
   // POST /auth/mfa/totp/confirm
-  cconfirmTOTPSetup = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  confirmTOTPSetup = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { challenge_id, totp_token } = req.body;
 
       if (!challenge_id || !totp_token) { res.status(400).json({ error: "challenge_id and totp_token are required." }); return;}
 
-      const result = await this.authService.cconfirmTOTPSetup(challenge_id, totp_token);
+      const result = await this.authService.confirmTOTPSetup(challenge_id, totp_token);
 
       res.status(200).json(result);
     } catch (err) {
