@@ -27,6 +27,15 @@
 import { Router } from "express";
 import { Pool } from 'pg';
 import { requireAuth, requireLevel } from '../middleware/auth.middleware';
+import { AuthRepository } from '../repositories/auth.repository';
+import { PasswordService  } from '../services/password.services';
+import { MFAService } from '../services/mfa.services';
+import { SessionService } from '../services/session.services';
+import { AuditService } from '../services/audit.services';
+import { AuthService } from "../services/auth.service";
+import { AuthController } from "../controllers/auth.controller";
+
+//import { EmailSender } from "../../config/email.sender";
 
 export function createAuthRouter(pool: Pool, emailSender: EmailSender): Router {
 
