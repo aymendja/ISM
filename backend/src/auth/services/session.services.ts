@@ -43,7 +43,7 @@ export class SessionService {
         user_agent,
     );
 
-    // Sign JWT
+    // create and sign JWT
     const payload: Omit<JWTPayload, 'iat' | 'exp'> = {
       sub: identity_id,
       jti,

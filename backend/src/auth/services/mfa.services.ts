@@ -11,15 +11,15 @@ import { AUTH_CONFIG } from '../../config/auth.config';
 import { AuthRepository } from '../repositories/auth.repository';
 import { AuthError, TOTPSetupData } from '../types/auth.types';
 
+import { EmailSender } from '../../config/email.sender';
+
+
 export class MFAService {
   constructor(
     private readonly repo: AuthRepository,
     private readonly emailSender: EmailSender,
   ) {}
 
-  private EmailSender() {
-    
-  }
 // --------------------------------------------------------------------------
 // EMAIL OTP
 // --------------------------------------------------------------------------
@@ -44,7 +44,7 @@ export class MFAService {
 
     await this.repo.saveEmailOTP(identity_id, otp_hash, purpose, challenge_id, expires_at);
 
-    await this.emailSender.send(recipient_email, username, otp, AUTH_CONFIG.otp.expiryMinutes);
+    await this.emailSender.sendOTP(recipient_email, otp, AUTH_CONFIG.otp.expiryMinutes);
   }
 
   async verifyEmailOTP(

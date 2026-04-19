@@ -19,6 +19,9 @@ import {
   AuthError,  
   ProvisionAccountRequest,
   IdentityContext,
+  LoginRequest,
+  LoginStep1Response,
+  MFAStep,
 } from '../types/auth.types';
 
 
@@ -107,11 +110,11 @@ export class AuthService {
       }
     }
 
-    // verify identity is active
+    // verify identity is active (exit in the ISM)
     const identity = await this.repo.getIdentityContext(account.identity_id);
     if (!identity) { throw new AuthError('Identity record not found.', 'ACCOUNT_NOT_FOUND', 404) };
 
-    // verify password if 5 failed attempts lock
+    // verify password and if 5 failed attempts lock
     const currentPwd = await this.repo.getCurrentPassword(account.identity_id);
     const passwordValid = currentPwd
       ? await this.passwordService.verify(password, currentPwd.password_hash)
@@ -185,8 +188,119 @@ export class AuthService {
     }
 
     // L2/L3/L4: create challenge (send email OTP) ---------------------------
+    const challenge = await this.repo.createChallenge(account.identity_id, false, ip_address, user_agent);
+    
+    await this.repo.addCompletedStep(challenge.challenge_id, 'password');
+
+    // send OTP to email
+    await this.mfaService.sendEmailOTP(
+      account.identity_id,
+      username,
+      identity.personal_email,
+      'login',
+      challenge.challenge_id
+    );
+
+    await this.auditService.mfaEmailOTPSent(account.identity_id, username);
+
+    return {
+      status: 'mfa_required', 
+      challenge_id: challenge.challenge_id,
+      next_step: 'email_otp',
+    };
   }
 
+// ==========================================================================
+// FIRST LOGIN - Foreced password change
+// ==========================================================================
+  private async validateChallenge(
+    challenge_id: string,
+    requiredCompletedSteps: MFAStep[],
+  ) {
+    const challenge = await this.repo.findChallenge(challenge_id);
+
+    if (!challenge) { throw new AuthError('challange not found or has expired. please start the login process again', 'CHALLENGE_EXPIRED', 400); }
+
+    // ensure required preceding steps were completed
+    for (const step of requiredCompletedSteps) {
+      if (!challenge.completed_steps.includes(step)) {
+        throw new AuthError(`stpe ${step} must be completed before this step.`, 'INVALID_STEP_ORDER', 400);
+      }
+    }
+
+    return challenge;
+  }
+
+  private async getAccountOrThrow(identity_id: string) {
+    const account = await this.repo.findAccountById(identity_id);
+    if (!account) throw new AuthError('auth account not found.', 'ACCOUNT_NOT_FOUND', 404);
+    return account;
+  }
+
+  private async getIdentityContextOrThrow(identity_id: string) {
+    const identity = await this.repo.getIdentityContext(identity_id);
+    if (!identity) throw new AuthError('identity not found', 'ACCOUNT_NOT_FOUND', 404);
+  }
+
+  async completeFirstLoginPasswordChange(
+    request: FirstLoginPasswordChangeRequest,
+  ): Promise<MFAStepResponse> {
+    const { challenge_id, new_password, current_password} = request;
+
+    const challenge = await this.validateChallenge(challenge_id, ['password']);
+    if (!challenge.requires_password_change) {
+      throw new AuthError('this challange does not require a password change', 'INVALID_STEP_ORDER', 400);
+    }
+
+    const account = await this.getAccountOrThrow(challenge.identity_id);
+
+    const identity = await this.getIdentityContextOrThrow(challenge.identity_id);
+
+    // Change password (validates policy + history)
+    await this.passwordService.userChangePassword(challenge.identity_id, account.username, new_password, current_password)
+
+    await this.repo.markFirstLoginComplete(challenge.identity_id);
+
+    await this.repo.addCompletedStep(challenge_id, 'password_change');
+
+    await this.auditService.passwordChanged(challenge.identity_id, account.username, challenge.ip_address ?? undefined);
+
+    // IF (L1), create session
+    if (account.auth_level === 'L1') {
+      const session = await this.sessionService.createSession(
+        account.identity_id,
+        account.username,
+        'L1',
+        challenge.ip_address ?? undefined,
+        challenge.user_agent ?? undefined,
+      );
+      await this.repo.deleteChallenge(challenge_id);
+      await this.auditService.loginSuccess(account.identity_id, account.username);
+      return {
+        status: 'session_created',
+        session
+      };
+    }
+
+    // send email OTP for L2+ users after password change
+    await this.mfaService.sendEmailOTP(
+      challenge.identity_id,
+      account.username,
+      identity.personal_email,
+      'login',
+      challenge_id,
+    );
+    await this.auditService.mfaEmailOTPSent(challenge.identity_id, account.username);
+    return {
+      status: 'next_step',
+      challenge_id,
+      next_step: 'email_otp',
+    };
+  }
+  
+// ==========================================================================
+// STEP 2 — EMAIL OTP VERIFICATION
+// ==========================================================================
 
 
 }

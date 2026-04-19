@@ -96,31 +96,48 @@ export class PasswordService {
 // validate policy, checks history, save new hash
 // throws AuthError on any violation
 // -----------------------------------------------------------------------
-  async changePassword(
+  async adminResetPassword(
     identity_id: string,
     username: string,
     newPassword: string,
-    inputedCurrentPasswordPlain?: string, // required when user change; omit for admin  
   ): Promise<void> {
 
-    // user inputed password check
-    if (inputedCurrentPasswordPlain !== undefined) { 
-      // verify the user input current password match his current password before change
-      const current = await this.repo.getCurrentPassword(identity_id); 
-      if (!current) { throw new AuthError('no current passowrd for this user', "INVALID_CREDENTIALS", 400); }
-      const valid = await this.verify(inputedCurrentPasswordPlain, current.password_hash);
-      if (!valid) { throw new AuthError('Current password is incorrect.', "INVALID_CREDENTIALS", 400 )}
+    // get identity context for policy checks
+    const identity = await this.repo.getIdentityContext(identity_id);
+    if (!identity) { throw new AuthError('user not found.', 'ACCOUNT_NOT_FOUND', 404);}
 
-      // histocy ckeck
-      const reused = await this.isPasswordReused(identity_id, inputedCurrentPasswordPlain);
-      if (reused) { 
-        throw new AuthError (
-          `Password was used recently. you can't use one of your last ${AUTH_CONFIG.password.historyLimit} passwords`,
-          'PASSWORD_REUSE',
-          422
-        );
-      }
+    // policy validation
+    const policyResult = this.validatePolicy(newPassword, identity, username);
+    if (!policyResult.valid) { throw new AuthError(policyResult.errors.join(' '), 'PASSWORD_POLICY_VIOLATION', 422);}
+
+    // hash and save
+    const hash = await this.hash(newPassword);
+    await this.repo.savePassword(identity_id, hash);
+    await this.repo.updatePasswordChangedAt(identity_id);
+  }
+
+  async userChangePassword(
+    identity_id: string,
+    username: string,
+    newPassword: string,
+    inputedCurrentPasswordPlain: string, // required when user change
+  ): Promise<void> {
+    // user inputed password check
+    // verify the user input current password match his current password before change
+    const current = await this.repo.getCurrentPassword(identity_id); 
+    if (!current) { throw new AuthError('this user don\'t not exist!', "INVALID_CREDENTIALS", 400); }
+    const valid = await this.verify(inputedCurrentPasswordPlain, current.password_hash);
+    if (!valid) { throw new AuthError('Current password is incorrect.', "INVALID_CREDENTIALS", 400 )}
+    // histocy ckeck
+    const reused = await this.isPasswordReused(identity_id, inputedCurrentPasswordPlain);
+    if (reused) { 
+      throw new AuthError (
+        `Password was used recently. you can't use one of your last ${AUTH_CONFIG.password.historyLimit} passwords`,
+        'PASSWORD_REUSE',
+        422
+      );
     }
+    
 
     // get identity context for policy checks
     const identity = await this.repo.getIdentityContext(identity_id);

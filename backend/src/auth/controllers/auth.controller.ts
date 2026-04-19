@@ -48,13 +48,14 @@ export class AuthController {
   // POST /auth/first-login/change-password
   firstLoginChangePassword = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { challenge_id, new_password } = req.body;
+      const { challenge_id, new_password, current_password} = req.body;
 
       if (!challenge_id || !new_password) { res.status(400).json({ error: 'challenge_id and new_password are required.' }); return;}
 
       const result = await this.authService.completeFirstLoginPasswordChange({
         challenge_id,
         new_password,
+        current_password
       });
 
       res.status(200).json(result);
