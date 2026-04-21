@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>University IMS — Admin Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+  --radius:8px; --radius-lg:12px; --sidebar-w:230px; --sidebar-w-collapsed:60px; --transition:.16s ease;
+  --c-student:#60a5fa; --c-faculty:#a78bfa; --c-staff:#fb923c; --c-external:#f472b6;
+}
+[data-theme="dark"] {
+  --bg:#090b0f; --bg2:#0f1218; --bg3:#161b26; --bg4:#1d2435;
+  --border:#242d42; --border2:#2e3a54; --text:#e8edf5; --text2:#7b8ba4; --text3:#3d4f6a;
+  --card:#0f1420; --card2:#141c2e;
+  --accent:#34d9b5; --accent2:#0ef2ca; --accent-bg:rgba(52,217,181,.08); --accent-border:rgba(52,217,181,.25);
+  --danger:#f87171; --danger-bg:rgba(248,113,113,.08);
+  --warning:#fbbf24; --warn-bg:rgba(251,191,36,.08);
+  --info:#38bdf8; --info-bg:rgba(56,189,248,.08);
+  --input-bg:#0b0e16; --shadow:0 4px 24px rgba(0,0,0,.5); --shadow-sm:0 2px 8px rgba(0,0,0,.4);
+}
+[data-theme="light"] {
+  --bg:#f1f4fb; --bg2:#ffffff; --bg3:#eaeff9; --bg4:#e2e8f5;
+  --border:#d0d9ec; --border2:#b8c5e0; --text:#1a2236; --text2:#4a5b7a; --text3:#9aacc5;
+  --card:#ffffff; --card2:#f7f9fe;
+  --accent:#059e82; --accent2:#07b896; --accent-bg:rgba(5,158,130,.08); --accent-border:rgba(5,158,130,.3);
+  --danger:#dc2626; --danger-bg:rgba(220,38,38,.07);
+  --warning:#d97706; --warn-bg:rgba(217,119,6,.07);
+  --info:#0369a1; --info-bg:rgba(3,105,161,.07);
+  --input-bg:#f8faff; --shadow:0 4px 20px rgba(0,0,30,.1); --shadow-sm:0 2px 6px rgba(0,0,30,.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-size:14px;line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition)}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--sans);cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:var(--sans)}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ─── AUTH ─────────────────────────────── */
+.auth-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.auth-wrapper::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(248,113,113,.05) 0%,transparent 70%);pointer-events:none}
+.auth-box{width:100%;max-width:420px}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#f87171,#fbbf24);display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:20px;font-weight:800;color:#1a0808;box-shadow:0 0 24px rgba(248,113,113,.3);margin-bottom:12px}
+.auth-logo-title{font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:.06em}
+.auth-logo-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow)}
+.auth-step-title{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.06em;margin-bottom:6px}
+.auth-step-sub{font-size:12.5px;color:var(--text2);margin-bottom:22px;line-height:1.6}
+.admin-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:6px;padding:4px 10px;font-family:var(--mono);font-size:11px;color:var(--danger);letter-spacing:.06em;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.07em;text-transform:uppercase;display:flex;align-items:center;gap:4px}
+input[type=text],input[type=password],input[type=email],input[type=number],input[type=date],select,textarea{background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:9px 12px;font-size:13.5px;outline:none;width:100%;transition:border-color var(--transition),box-shadow var(--transition),background var(--transition);-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--text3);font-size:13px}
+input:hover,select:hover{border-color:var(--border2)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);background:var(--bg2)}
+input.invalid{border-color:var(--danger)!important;box-shadow:0 0 0 3px var(--danger-bg)!important}
+.input-wrap{position:relative}
+.input-wrap input{padding-right:42px}
+.input-eye{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--text3);padding:4px;border-radius:4px;font-size:14px;cursor:pointer;transition:color var(--transition)}
+.input-eye:hover{color:var(--accent)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23607080' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+select option{background:var(--bg2);color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;line-height:1;transition:all var(--transition);white-space:nowrap;cursor:pointer}
+.btn-primary{background:var(--accent);color:#071a14;border:1px solid var(--accent);box-shadow:0 0 16px rgba(52,217,181,.15)}
+.btn-primary:hover{background:var(--accent2);box-shadow:0 0 20px rgba(52,217,181,.3);transform:translateY(-1px)}
+.btn-full{width:100%;justify-content:center;padding:11px 18px}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--bg3)}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid rgba(248,113,113,.4)}
+.btn-danger:hover{background:var(--danger-bg)}
+.btn-ghost{padding:7px 10px;color:var(--text2);border-radius:var(--radius);font-size:12.5px}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.btn-xs{padding:4px 9px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.error-box{background:var(--danger-bg);border:1px solid rgba(248,113,113,.2);border-left:3px solid var(--danger);border-radius:var(--radius);padding:10px 14px;color:var(--danger);font-size:12.5px;margin-top:10px;margin-bottom:14px;line-height:1.6;display:none}
+.error-box.show{display:block}
+.info-box{background:var(--info-bg);border:1px solid rgba(56,189,248,.2);border-left:3px solid var(--info);border-radius:var(--radius);padding:10px 14px;color:var(--info);font-size:12.5px;margin-bottom:16px;line-height:1.6}
+.warn-box{background:var(--warn-bg);border:1px solid rgba(251,191,36,.2);border-left:3px solid var(--warning);border-radius:var(--radius);padding:10px 14px;color:var(--warning);font-size:12.5px;margin-bottom:16px;line-height:1.6}
+.success-box{background:var(--accent-bg);border:1px solid var(--accent-border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:10px 14px;color:var(--accent);font-size:12.5px;margin-bottom:16px;line-height:1.6;display:none}
+.success-box.show{display:block}
+.step-indicator{display:flex;align-items:center;gap:6px;margin-bottom:22px}
+.step-dot{width:28px;height:4px;border-radius:2px;background:var(--border2);transition:background var(--transition)}
+.step-dot.done{background:var(--accent)} .step-dot.active{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+.otp-row{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.otp-input{width:46px;height:52px;text-align:center;font-family:var(--mono);font-size:22px;font-weight:600;border-radius:var(--radius);background:var(--input-bg);border:1px solid var(--border);color:var(--text);outline:none;transition:border-color var(--transition),box-shadow var(--transition)}
+.otp-input:focus{border-color:var(--danger);box-shadow:0 0 0 3px rgba(248,113,113,.1)}
+.otp-input.filled{border-color:var(--danger)}
+.resend-row{text-align:center;margin-top:8px;font-size:12px;color:var(--text2)}
+.resend-btn{color:var(--accent);cursor:pointer;font-size:12px;background:none;border:none;font-family:var(--sans)}
+.resend-btn:disabled{opacity:.4;cursor:not-allowed}
+.qr-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-align:center;margin-bottom:16px}
+.qr-box img{width:160px;height:160px;border-radius:8px;background:#fff;padding:8px}
+.secret-code{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.12em;margin-top:8px;word-break:break-all;text-align:center}
+.backup-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.backup-code{font-family:var(--mono);font-size:11px;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:6px 4px;text-align:center;color:var(--text);letter-spacing:.05em}
+.theme-toggle-btn{position:fixed;top:16px;right:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:7px 11px;color:var(--text2);font-size:15px;z-index:99;transition:all var(--transition)}
+.theme-toggle-btn:hover{color:var(--accent);background:var(--bg3)}
+.portal-link{text-align:center;margin-top:16px;font-size:12px;color:var(--text2)}
+.portal-link a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+/* ─── SIDEBAR & LAYOUT ─────────────────── */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:width var(--transition),background var(--transition);overflow:hidden}
+.sidebar.collapsed{width:var(--sidebar-w-collapsed)}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px;border-bottom:1px solid var(--border);min-height:62px;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.logo-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f87171,#fbbf24);display:flex;align-items:center;justify-content:center;font-size:15px;color:#1a0808;flex-shrink:0;font-weight:800;box-shadow:0 0 12px rgba(248,113,113,.3)}
+.logo-text{overflow:hidden}
+.logo-title{font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.05em;white-space:nowrap}
+.logo-sub{font-size:10px;color:var(--text2);white-space:nowrap;margin-top:1px}
+.sidebar.collapsed .logo-text{display:none}
+.sidebar-toggle{color:var(--text3);font-size:18px;padding:4px 5px;line-height:1;border-radius:var(--radius);flex-shrink:0;transition:color var(--transition),transform var(--transition),background var(--transition)}
+.sidebar-toggle:hover{color:var(--danger);background:var(--danger-bg)}
+.sidebar.collapsed .sidebar-toggle{transform:rotate(180deg)}
+.sidebar-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.nav-section-label{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);padding:12px 10px 4px;white-space:nowrap}
+.sidebar.collapsed .nav-section-label{display:none}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius);color:var(--text2);font-size:13px;font-weight:500;transition:background var(--transition),color var(--transition),border var(--transition);white-space:nowrap;overflow:hidden;border:1px solid transparent;cursor:pointer}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-border)}
+.nav-icon{font-size:15px;flex-shrink:0;width:20px;text-align:center;line-height:1}
+.sidebar.collapsed .nav-label{display:none}
+.sidebar-footer{padding:8px 8px 10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+.theme-btn{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);color:var(--text2);font-size:13px;font-weight:500;width:100%;overflow:hidden;white-space:nowrap;transition:background var(--transition),color var(--transition)}
+.theme-btn:hover{background:var(--bg3);color:var(--text)}
+.theme-icon{font-size:14px;flex-shrink:0;width:20px;text-align:center}
+.sidebar.collapsed .theme-btn .nav-label,.sidebar.collapsed .sidebar-user-info{display:none}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);overflow:hidden;white-space:nowrap}
+.sidebar-avatar{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f87171,#fbbf24);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1a0808;flex-shrink:0}
+.sidebar-user-info{overflow:hidden}
+.sidebar-username{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-level{font-size:10px;color:var(--danger);font-family:var(--mono)}
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;transition:margin-left var(--transition)}
+.sidebar.collapsed~.main{margin-left:var(--sidebar-w-collapsed)}
+.page{padding:28px 30px}
+.page-header{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-title{font-family:var(--mono);font-size:22px;font-weight:500;letter-spacing:.02em}
+.page-title span{color:var(--accent)}
+.page-sub{color:var(--text2);font-size:13px;margin-top:5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);transition:background var(--transition),border-color var(--transition);overflow:hidden;margin-bottom:16px}
+.card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card2)}
+.card-title{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.card-body{padding:20px}
+/* Stats bar */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;cursor:pointer;position:relative;overflow:hidden;transition:background var(--transition),transform var(--transition),box-shadow var(--transition)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--border2);transition:background var(--transition)}
+.stat-card:hover{background:var(--bg3);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.stat-value{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1.1;color:var(--text);margin-bottom:4px}
+.stat-label{font-size:11px;font-family:var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--text2)}
+.stat-card.c-active::before{background:var(--accent)}.stat-card.c-active .stat-value{color:var(--accent)}
+.stat-card.c-locked::before{background:var(--danger)}.stat-card.c-locked .stat-value{color:var(--danger)}
+.stat-card.c-l4::before{background:var(--warning)}.stat-card.c-l4 .stat-value{color:var(--warning)}
+.stat-card.c-total::before{background:var(--info)}.stat-card.c-total .stat-value{color:var(--info)}
+/* Filters */
+.filters-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:flex-end;margin-bottom:20px}
+/* Table */
+.table-wrap{overflow-x:auto;max-height:520px;overflow-y:auto}
+.table-wrap thead th{position:sticky;top:0;z-index:1;background:var(--card2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--card2)}
+thead th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:10px 16px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border);font-weight:500}
+tbody tr{border-bottom:1px solid var(--border);transition:background var(--transition)}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:11px 16px;vertical-align:middle}
+tbody tr:last-child{border-bottom:none}
+.id-chip{font-family:var(--mono);font-size:11px;font-weight:500;padding:3px 8px;border-radius:5px;cursor:pointer;white-space:nowrap;transition:background var(--transition),box-shadow var(--transition);border:1px solid}
+.chip-student{color:var(--c-student);background:rgba(96,165,250,.08);border-color:rgba(96,165,250,.25)}
+.chip-faculty{color:var(--c-faculty);background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.25)}
+.chip-staff{color:var(--c-staff);background:rgba(251,146,60,.08);border-color:rgba(251,146,60,.25)}
+.chip-default{color:var(--text2);background:var(--bg3);border-color:var(--border)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:5px;font-family:var(--mono);white-space:nowrap;border:1px solid}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge-active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-border)}
+.badge-active::before{background:var(--accent);box-shadow:0 0 4px var(--accent)}
+.badge-locked{background:var(--danger-bg);color:var(--danger);border-color:rgba(248,113,113,.2)}
+.badge-locked::before{background:var(--danger)}
+.badge-inactive{background:rgba(100,116,139,.08);color:#94a3b8;border-color:rgba(100,116,139,.2)}
+.badge-inactive::before{background:#94a3b8}
+.badge-l1{background:rgba(96,165,250,.1);color:#60a5fa;border-color:rgba(96,165,250,.25)}.badge-l1::before{background:#60a5fa}
+.badge-l2{background:rgba(167,139,250,.1);color:#a78bfa;border-color:rgba(167,139,250,.25)}.badge-l2::before{background:#a78bfa}
+.badge-l3{background:rgba(251,146,60,.1);color:#fb923c;border-color:rgba(251,146,60,.25)}.badge-l3::before{background:#fb923c}
+.badge-l4{background:rgba(248,113,113,.1);color:#f87171;border-color:rgba(248,113,113,.25)}.badge-l4::before{background:#f87171}
+.action-btn{background:transparent;border:1px solid var(--border);border-radius:5px;padding:4px 10px;font-size:11.5px;color:var(--text2);cursor:pointer;transition:all var(--transition);font-family:var(--sans)}
+.action-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.action-btn.primary:hover{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-border)}
+.action-btn.danger:hover{background:var(--danger-bg);color:var(--danger);border-color:rgba(248,113,113,.3)}
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:8px;padding:14px 20px 0;justify-content:flex-end}
+.page-info{color:var(--text2);font-size:12px;font-family:var(--mono)}
+/* Profile/detail */
+.profile-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.profile-avatar{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
+.profile-meta h2{font-size:18px;font-weight:600;line-height:1.2}
+.profile-meta .meta-row{color:var(--text2);font-size:12px;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px 16px}
+.field-row{display:flex;flex-direction:column;gap:3px}
+.field-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-family:var(--mono)}
+.field-value{font-size:13px;color:var(--text);word-break:break-word}
+.field-value.mono{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.section-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.danger-zone{border:1px solid rgba(248,113,113,.25);background:var(--danger-bg);border-radius:10px;padding:18px;margin-top:4px}
+.danger-zone-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--danger);margin-bottom:8px}
+.danger-zone p{font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6}
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto;overflow-y:hidden}
+.tab-btn{padding:10px 16px;font-size:12.5px;font-weight:500;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color var(--transition),border-color var(--transition);cursor:pointer}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+/* Audit log */
+.log-row{display:grid;grid-template-columns:140px 200px 120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px;align-items:center}
+.log-row:last-child{border-bottom:none}
+.log-header{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);border-bottom:2px solid var(--border);padding-bottom:8px;margin-bottom:0}
+.log-time{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.log-event{font-family:var(--mono);font-size:11px}
+.log-event.ok{color:var(--accent)} .log-event.fail{color:var(--danger)}
+.log-ip{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.log-detail{font-size:11.5px;color:var(--text2);word-break:break-word}
+/* Spinner */
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--accent);animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Toast */
+.toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:11px 16px;font-size:13px;min-width:240px;max-width:340px;box-shadow:var(--shadow);animation:toastIn .2s ease}
+.toast.error{border-left-color:var(--danger)}
+@keyframes toastIn{from{transform:translateX(16px);opacity:0}to{transform:none;opacity:1}}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px 48px;overflow-y:auto;animation:fadeIn .15s ease}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:100%;max-width:500px;position:relative;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:slideUp .2s cubic-bezier(.22,.68,0,1.2)}
+.modal-close{position:absolute;top:14px;right:14px;color:var(--text2);font-size:13px;padding:5px 9px;border-radius:var(--radius);line-height:1;transition:color var(--transition),background var(--transition)}
+.modal-close:hover{color:var(--text);background:var(--bg3)}
+.modal-title{font-family:var(--mono);font-size:14px;font-weight:500;margin-bottom:6px}
+.modal-sub{font-size:12.5px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(16px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:900px){.sidebar{width:var(--sidebar-w-collapsed)}.sidebar .nav-label,.sidebar .logo-text,.sidebar .theme-btn .nav-label,.sidebar .sidebar-user-info,.sidebar .nav-section-label{display:none}.sidebar-toggle{transform:rotate(180deg)}.main{margin-left:var(--sidebar-w-collapsed)}.stats-bar{grid-template-columns:repeat(2,1fr)}.filters-row{grid-template-columns:1fr 1fr}.log-row{grid-template-columns:120px 160px 1fr}}
+@media(max-width:600px){.page{padding:16px}.stats-bar{grid-template-columns:1fr 1fr}.log-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle-btn" id="themeToggle" title="Toggle theme">Light</button>
+
+<!-- ════════════ ADMIN AUTH SCREENS ════════════ -->
+<div id="authWrapper" class="auth-wrapper">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">A</div>
+      <div class="auth-logo-title">UNIVERSITY IMS</div>
+      <div class="auth-logo-sub">Admin Portal — L4 Access Required</div>
+    </div>
+
+    <!-- Step 1: Password -->
+    <div id="stepPassword" class="auth-card">
+      <div class="admin-badge">Administrator Access</div>
+      <div class="auth-step-title">Admin Sign In</div>
+      <div class="auth-step-sub">This portal is restricted to IT Administrators (L4). Unauthorized access is logged.</div>
+      <div class="error-box" id="err-password"></div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="inp-username" placeholder="admin.username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <input type="password" id="inp-password" placeholder="••••••••" autocomplete="current-password">
+          <button class="input-eye" onclick="togglePwd('inp-password',this)">Show</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-login" onclick="doLogin()">
+        <span class="spinner hidden" id="spin-login"></span>
+        <span>Sign In</span>
+      </button>
+    </div>
+
+    <!-- Step 2: Email OTP -->
+    <div id="stepEmailOtp" class="auth-card hidden">
+      <div class="step-indicator">
+        <div class="step-dot done"></div><div class="step-dot active"></div>
+        <div class="step-dot"></div><div class="step-dot"></div>
+      </div>
+      <div class="auth-step-title">Email Verification</div>
+      <div class="auth-step-sub">A 6-digit code was sent to your registered email.</div>
+      <div class="error-box" id="err-otp"></div>
+      <div class="otp-row" id="otpInputs"></div>
+      <button class="btn btn-primary btn-full" id="btn-otp" onclick="doEmailOtp()">
+        <span class="spinner hidden" id="spin-otp"></span><span>Verify Code</span>
+      </button>
+      <div class="resend-row">Didn't get it? <button class="resend-btn" id="resendBtn" onclick="resendOtp()">Resend code</button></div>
+    </div>
+
+    <!-- Step 3: TOTP -->
+    <div id="stepTotp" class="auth-card hidden">
+      <div class="step-indicator">
+        <div class="step-dot done"></div><div class="step-dot done"></div>
+        <div class="step-dot active"></div><div class="step-dot"></div>
+      </div>
+      <div class="auth-step-title">Authenticator App</div>
+      <div class="auth-step-sub">Enter the current code from your authenticator app.</div>
+      <div class="error-box" id="err-totp"></div>
+      <div class="form-group">
+        <label>TOTP Code or Backup Code</label>
+        <input type="text" id="inp-totp" placeholder="000000" maxlength="8" style="font-family:var(--mono);letter-spacing:.2em;font-size:18px;text-align:center">
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-totp" onclick="doTotp()">
+        <span class="spinner hidden" id="spin-totp"></span><span>Verify</span>
+      </button>
+    </div>
+
+    <!-- Step 3b: TOTP Setup -->
+    <div id="stepTotpSetup" class="auth-card hidden">
+      <div class="step-indicator">
+        <div class="step-dot done"></div><div class="step-dot done"></div>
+        <div class="step-dot active"></div><div class="step-dot"></div>
+      </div>
+      <div class="auth-step-title">Set Up Authenticator App</div>
+      <div class="auth-step-sub">Scan the QR code with your authenticator app to configure TOTP.</div>
+      <div class="qr-box">
+        <img id="totpQrImg" src="" alt="QR Code">
+        <div id="totpSecret" class="secret-code"></div>
+      </div>
+      <div class="warn-box">Backup codes are shown <strong>once only</strong>. Save them now.</div>
+      <div class="backup-grid" id="backupCodesGrid"></div>
+      <button class="btn btn-secondary btn-sm" onclick="copyBackupCodes()" style="width:100%;justify-content:center;margin-bottom:16px">Copy Backup Codes</button>
+      <div class="error-box" id="err-totp-setup"></div>
+      <div class="form-group">
+        <label>Confirm — Enter Code from App</label>
+        <input type="text" id="inp-totp-confirm" placeholder="000000" maxlength="6" style="font-family:var(--mono);letter-spacing:.2em;font-size:18px;text-align:center">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doTotpConfirm()">
+        <span class="spinner hidden" id="spin-totp-setup"></span><span>Confirm &amp; Continue</span>
+      </button>
+    </div>
+
+    <!-- Step 4: Security Question -->
+    <div id="stepSecQ" class="auth-card hidden">
+      <div class="step-indicator">
+        <div class="step-dot done"></div><div class="step-dot done"></div>
+        <div class="step-dot done"></div><div class="step-dot active"></div>
+      </div>
+      <div class="auth-step-title">Security Question</div>
+      <div class="auth-step-sub">Final step: answer your security question.</div>
+      <div class="error-box" id="err-secq"></div>
+      <div class="form-group">
+        <label>Question</label>
+        <div id="secq-question" style="font-size:13.5px;color:var(--text);padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius)">Loading…</div>
+      </div>
+      <div class="form-group">
+        <label>Your Answer</label>
+        <input type="text" id="inp-secq" placeholder="Case-insensitive">
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-secq" onclick="doSecQ()">
+        <span class="spinner hidden" id="spin-secq"></span><span>Complete Sign In</span>
+      </button>
+    </div>
+
+    <!-- Step 4b: Security Question Setup -->
+    <div id="stepSecQSetup" class="auth-card hidden">
+      <div class="step-indicator">
+        <div class="step-dot done"></div><div class="step-dot done"></div>
+        <div class="step-dot done"></div><div class="step-dot active"></div>
+      </div>
+      <div class="auth-step-title">Set Up Security Question</div>
+      <div class="auth-step-sub">Configure a security question for your L4 account (required).</div>
+      <div class="error-box" id="err-secq-setup"></div>
+      <div class="form-group">
+        <label>Security Question</label>
+        <select id="secq-setup-select">
+          <option>What was the name of your first pet?</option>
+          <option>What is your mother's maiden name?</option>
+          <option>What city were you born in?</option>
+          <option>What was the name of your primary school?</option>
+          <option>What was the model of your first car?</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Answer</label>
+        <input type="text" id="inp-secq-setup" placeholder="Minimum 3 characters">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doSecQSetup()">
+        <span class="spinner hidden" id="spin-secq-setup"></span><span>Save &amp; Sign In</span>
+      </button>
+    </div>
+
+    <!-- Forced Password Change -->
+    <div id="stepChangePassword" class="auth-card hidden">
+      <div class="auth-step-title">Set Your Password</div>
+      <div class="auth-step-sub">Your temporary password must be changed before you can access the admin portal.</div>
+      <div class="error-box" id="err-changepw"></div>
+      <div class="form-group">
+        <label>New Password</label>
+        <div class="input-wrap">
+          <input type="password" id="inp-newpw" placeholder="Choose a strong password">
+          <button class="input-eye" onclick="togglePwd('inp-newpw',this)">Show</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="input-wrap">
+          <input type="password" id="inp-newpw2" placeholder="Repeat password">
+          <button class="input-eye" onclick="togglePwd('inp-newpw2',this)">Show</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doChangePassword()">
+        <span class="spinner hidden" id="spin-changepw"></span><span>Set Password &amp; Continue</span>
+      </button>
+    </div>
+
+    <div class="portal-link">End user? <a href="user-portal.html">User Portal →</a></div>
+  </div>
+</div>
+
+<!-- ════════════ ADMIN DASHBOARD ════════════ -->
+<div id="dashWrapper" class="app-layout hidden">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">
+          <div class="logo-title">UNIVERSITY IMS</div>
+          <div class="logo-sub">Admin Portal</div>
+        </div>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()">‹</button>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Management</div>
+      <div class="nav-item active" onclick="showPage('pageUsers')" id="nav-users"><span class="nav-icon">&#x25A1;</span><span class="nav-label">User Accounts</span></div>
+      <div class="nav-item" onclick="showPage('pageProvision')" id="nav-provision"><span class="nav-icon">&#x2B;</span><span class="nav-label">Provision Account</span></div>
+      <div class="nav-section-label">Tools</div>
+      <div class="nav-item" onclick="showPage('pageAuditSearch')" id="nav-audit"><span class="nav-icon">&#x25A1;</span><span class="nav-label">Audit Log Search</span></div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebarAvatar">AD</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-username" id="sidebarUsername">—</div>
+          <div class="sidebar-level">L4 — IT Admin</div>
+        </div>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()">
+        <span class="theme-icon" id="themeIcon2">Light</span>
+        <span class="nav-label">Toggle Theme</span>
+      </button>
+      <button class="theme-btn" onclick="doLogout()" style="color:var(--danger)">
+        <span class="theme-icon">&#x2192;</span><span class="nav-label">Sign Out</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ── USER ACCOUNTS PAGE ── -->
+    <div class="page" id="pageUsers">
+      <div class="page-header">
+        <div>
+          <div class="page-title">User <span>Accounts</span></div>
+          <div class="page-sub">Search, view, and manage user authentication accounts.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadUsers()">Refresh</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card c-total"><div class="stat-value" id="st-total">—</div><div class="stat-label">Total Accounts</div></div>
+        <div class="stat-card c-active"><div class="stat-value" id="st-active">—</div><div class="stat-label">Active</div></div>
+        <div class="stat-card c-locked"><div class="stat-value" id="st-locked">—</div><div class="stat-label">Locked</div></div>
+        <div class="stat-card c-l4"><div class="stat-value" id="st-l4">—</div><div class="stat-label">L4 Admins</div></div>
+      </div>
+
+      <!-- Search filters -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Search</span></div>
+        <div class="card-body">
+          <div class="filters-row">
+            <div class="form-group" style="margin:0">
+              <label>Identity ID or Username</label>
+              <input type="text" id="search-query" placeholder="STU-2024-00042 or john.doe" onkeydown="if(event.key==='Enter')searchUsers()">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Auth Level</label>
+              <select id="search-level">
+                <option value="">All Levels</option>
+                <option value="L1">L1 — Basic</option>
+                <option value="L2">L2 — Standard</option>
+                <option value="L3">L3 — High</option>
+                <option value="L4">L4 — Critical</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="searchUsers()" style="margin-top:18px">Search</button>
+            <button class="btn btn-secondary btn-sm" onclick="clearSearch()" style="margin-top:18px">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Table -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Results</span>
+          <span id="resultCount" style="font-size:12px;color:var(--text2);font-family:var(--mono)">—</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Identity ID</th>
+                <th>Username</th>
+                <th>Auth Level</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text2)">Enter a search query above to find accounts.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- User Detail Panel (inline) -->
+      <div id="userDetail" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="btn btn-ghost btn-sm" onclick="closeDetail()">Back</button>
+              <span class="card-title" id="detailTitle">Account Detail</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadUserDetail(currentDetailId)">Refresh</button>
+          </div>
+          <div class="card-body" id="detailBody">
+            <div style="text-align:center;padding:40px"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROVISION PAGE ── -->
+    <div class="page hidden" id="pageProvision">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Provision <span>Account</span></div>
+          <div class="page-sub">Create a new authentication account for an existing identity. A temporary password email will be sent.</div>
+        </div>
+      </div>
+      <div class="card" style="max-width:560px">
+        <div class="card-header"><span class="card-title">New Account</span></div>
+        <div class="card-body">
+          <div class="error-box" id="err-provision"></div>
+          <div class="success-box" id="ok-provision"></div>
+          <div class="form-group">
+            <label>Identity ID <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="prov-identity" placeholder="e.g. STU-2024-00042">
+          </div>
+          <div class="form-group">
+            <label>Username <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="prov-username" placeholder="min 3 characters, must be unique">
+          </div>
+          <div class="form-group">
+            <label>Temporary Password <span style="color:var(--danger)">*</span></label>
+            <div class="input-wrap">
+              <input type="password" id="prov-password" placeholder="Must pass password policy">
+              <button class="input-eye" onclick="togglePwd('prov-password',this)">Show</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Auth Level <span style="font-size:10px;color:var(--text3)">(optional — auto-determined if omitted)</span></label>
+            <select id="prov-level">
+              <option value="">Auto-determine</option>
+              <option value="L1">L1 — Basic</option>
+              <option value="L2">L2 — Standard</option>
+              <option value="L3">L3 — High</option>
+              <option value="L4">L4 — Critical (IT Admins only)</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-provision" onclick="doProvision()">
+              <span class="spinner hidden" id="spin-provision"></span>
+              <span>Provision Account</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AUDIT LOG SEARCH PAGE ── -->
+    <div class="page hidden" id="pageAuditSearch">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Audit <span>Log Viewer</span></div>
+          <div class="page-sub">Search authentication event history for any user.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Search Audit Logs</span></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:flex-end">
+            <div class="form-group" style="margin:0">
+              <label>Identity ID</label>
+              <input type="text" id="audit-identity" placeholder="e.g. STU-2024-00042" onkeydown="if(event.key==='Enter')searchAuditLog()">
+            </div>
+            <div class="form-group" style="margin:0;min-width:100px">
+              <label>Limit</label>
+              <select id="audit-limit">
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100" selected>100</option>
+                <option value="500">500</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="searchAuditLog()" style="margin-top:18px">Fetch Logs</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="auditResults">
+        <div class="card-body" style="text-align:center;padding:40px;color:var(--text2)">Enter an Identity ID and click Fetch Logs.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modals -->
+<div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close btn-ghost" onclick="closeModal()">Close</button>
+    <div class="modal-title" id="modalTitle">Action</div>
+    <div class="modal-sub" id="modalSub"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API = 'http://localhost:3000/api';
+let state = { challengeId:null, accessToken:null, session:null, totpSetup:null };
+let currentDetailId = null;
+let auditOffset = 0;
+
+// ── Utils ────────────────────────────────────────────────────
+function $(id){ return document.getElementById(id); }
+function showEl(...ids){ ids.forEach(id=>{const el=$(id);if(el)el.classList.remove('hidden');}); }
+function hideEl(...ids){ ids.forEach(id=>{const el=$(id);if(el)el.classList.add('hidden');}); }
+function showErr(id,msg){ const el=$(id);el.textContent=msg;el.classList.add('show'); }
+function hideErr(id){ const el=$(id);el.textContent='';el.classList.remove('show'); }
+function showOk(id,msg){ const el=$(id);el.textContent=msg;el.classList.add('show'); }
+function toast(msg,type='ok'){ const t=document.createElement('div');t.className='toast'+(type==='error'?' error':'');t.textContent=msg;$('toastContainer').appendChild(t);setTimeout(()=>t.remove(),4000); }
+function togglePwd(id,btn){ const i=$(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'Show':'Hide'; }
+function toggleSidebar(){ $('sidebar').classList.toggle('collapsed'); }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toggleTheme(){
+  const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  $('themeToggle').textContent=t==='dark'?'Light':'Dark';
+  $('themeIcon2').textContent=t==='dark'?'Light':'Dark';
+}
+$('themeToggle').addEventListener('click',toggleTheme);
+async function apiCall(method,path,body,token){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(token) opts.headers['Authorization']='Bearer '+token;
+  if(body) opts.body=JSON.stringify(body);
+  try{ const r=await fetch(API+path,opts); const data=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,data}; }
+  catch(e){ return {ok:false,status:0,data:{error:'Network error. Is the server running?',code:'NETWORK'}}; }
+}
+
+// ── Auth Helpers ─────────────────────────────────────────────
+function showAuthStep(stepId){
+  ['stepPassword','stepEmailOtp','stepTotp','stepTotpSetup','stepSecQ','stepSecQSetup','stepChangePassword']
+    .forEach(id=>{const el=$(id);if(el)el.classList.add('hidden');});
+  $(stepId).classList.remove('hidden');
+  showEl('themeToggle');
+}
+function goDashboard(session){
+  state.session=session; state.accessToken=session.access_token;
+  hideEl('authWrapper','themeToggle'); showEl('dashWrapper');
+  $('sidebarUsername').textContent=session.username;
+  $('sidebarAvatar').textContent=(session.username||'AD').substring(0,2).toUpperCase();
+  showPage('pageUsers'); loadUsers();
+}
+// ── Step 1: Password ─────────────────────────────────────────
+async function doLogin(){
+  hideErr('err-password');
+  const username=$('inp-username').value.trim(), password=$('inp-password').value;
+  if(!username||!password){ showErr('err-password','Enter username and password.'); return; }
+  $('btn-login').disabled=true; $('spin-login').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST','/auth/login',{username,password});
+  $('btn-login').disabled=false; $('spin-login').classList.add('hidden');
+  if(!ok){ showErr('err-password',data.code==='ACCOUNT_LOCKED'?`Account locked. ${data.error}`:'Invalid username or password.'); return; }
+  if(data.status==='session_created'){
+    if(data.session?.auth_level!=='L4'){ showErr('err-password','Access denied. L4 credentials required for admin portal.'); return; }
+    goDashboard(data.session); return;
+  }
+  if(data.status==='password_change_required'){ state.challengeId=data.challenge_id; showAuthStep('stepChangePassword'); return; }
+  if(data.status==='mfa_required'){ state.challengeId=data.challenge_id; buildOtpInputs(); showAuthStep('stepEmailOtp'); return; }
+}
+$('inp-password').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+// ── Step 2: Email OTP ─────────────────────────────────────────
+function buildOtpInputs(){
+  const row=$('otpInputs'); row.innerHTML='';
+  for(let i=0;i<6;i++){
+    const inp=document.createElement('input'); inp.type='text'; inp.inputMode='numeric'; inp.maxLength=1; inp.className='otp-input'; inp.dataset.idx=i;
+    inp.addEventListener('input',e=>{ const v=e.target.value.replace(/\D/g,''); e.target.value=v.slice(-1); if(v&&i<5)row.children[i+1].focus(); e.target.classList.toggle('filled',!!v); });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Backspace'&&!e.target.value&&i>0)row.children[i-1].focus(); if(e.key==='Enter')doEmailOtp(); });
+    row.appendChild(inp);
+  }
+  row.children[0].focus();
+}
+function getOtpValue(){ return Array.from($('otpInputs').children).map(i=>i.value).join(''); }
+async function doEmailOtp(){
+  hideErr('err-otp');
+  const otp=getOtpValue();
+  if(otp.length<6){ showErr('err-otp','Enter the full 6-digit code.'); return; }
+  $('btn-otp').disabled=true; $('spin-otp').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST','/auth/mfa/email-otp',{challenge_id:state.challengeId,otp});
+  $('btn-otp').disabled=false; $('spin-otp').classList.add('hidden');
+  if(!ok){ showErr('err-otp',data.code==='CHALLENGE_EXPIRED'?'Session expired. Please log in again.':(data.error||'Incorrect code.')); return; }
+  if(data.status==='session_created'){ if(data.session?.auth_level!=='L4'){ showErr('err-otp','Access denied. L4 required.'); return; } goDashboard(data.session); return; }
+  state.challengeId=data.challenge_id;
+  if(data.status==='setup_required'&&data.next_step==='totp'){
+    state.totpSetup=data.totp_setup;
+    $('totpQrImg').src=data.totp_setup.qr_code_url||'';
+    $('totpSecret').textContent=data.totp_setup.secret||'';
+    const grid=$('backupCodesGrid'); grid.innerHTML='';
+    (data.totp_setup.backup_codes||[]).forEach(c=>{ const d=document.createElement('div');d.className='backup-code';d.textContent=c;grid.appendChild(d); });
+    showAuthStep('stepTotpSetup'); return;
+  }
+  if(data.next_step==='totp'){ showAuthStep('stepTotp'); return; }
+}
+async function resendOtp(){
+  const btn=$('resendBtn'); btn.disabled=true;
+  await apiCall('POST','/auth/login',{username:$('inp-username').value,password:$('inp-password').value});
+  toast('New code sent.'); let s=30; btn.textContent=`Resend (${s}s)`;
+  const t=setInterval(()=>{ s--; btn.textContent=s>0?`Resend (${s}s)`:'Resend code'; if(s<=0){clearInterval(t);btn.disabled=false;} },1000);
+}
+// ── Step 3: TOTP ──────────────────────────────────────────────
+async function doTotp(){
+  hideErr('err-totp');
+  const token=$('inp-totp').value.trim();
+  if(!token){ showErr('err-totp','Enter the code.'); return; }
+  $('btn-totp').disabled=true; $('spin-totp').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST','/auth/mfa/totp',{challenge_id:state.challengeId,totp_token:token});
+  $('btn-totp').disabled=false; $('spin-totp').classList.add('hidden');
+  if(!ok){ showErr('err-totp',data.error||'Incorrect code. Codes refresh every 30 seconds.'); return; }
+  if(data.status==='session_created'){ goDashboard(data.session); return; }
+  state.challengeId=data.challenge_id;
+  if(data.status==='setup_required'&&data.next_step==='security_question'){ showAuthStep('stepSecQSetup'); return; }
+  if(data.next_step==='security_question'){ loadSecurityQuestion(); return; }
+}
+async function doTotpConfirm(){
+  hideErr('err-totp-setup');
+  const token=$('inp-totp-confirm').value.trim();
+  if(!token){ showErr('err-totp-setup','Enter code from app.'); return; }
+  $('spin-totp-setup').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST','/auth/mfa/totp/confirm',{challenge_id:state.challengeId,totp_token:token});
+  $('spin-totp-setup').classList.add('hidden');
+  if(!ok){ showErr('err-totp-setup',data.error||'Incorrect code.'); return; }
+  if(data.status==='session_created'){ goDashboard(data.session); return; }
+  state.challengeId=data.challenge_id;
+  if(data.next_step==='security_question'){ data.status==='setup_required'?showAuthStep('stepSecQSetup'):loadSecurityQuestion(); return; }
+}
+function copyBackupCodes(){
+  const codes=Array.from($('backupCodesGrid').children).map(c=>c.textContent).join('\n');
+  navigator.clipboard.writeText(codes).then(()=>toast('Backup codes copied!')).catch(()=>toast('Copy failed','error'));
+}
+// ── Step 4: Security Question ─────────────────────────────────
+async function loadSecurityQuestion(){
+  showAuthStep('stepSecQ'); $('secq-question').textContent='Loading…';
+  const {ok,data}=await apiCall('GET',`/auth/mfa/security-question?challenge_id=${state.challengeId}`);
+  $('secq-question').textContent=ok?(data.question||'—'):'Could not load question.';
+}
+async function doSecQ(){
+  hideErr('err-secq');
+  const answer=$('inp-secq').value.trim();
+  if(!answer){ showErr('err-secq','Enter your answer.'); return; }
+  $('btn-secq').disabled=true; $('spin-secq').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST','/auth/mfa/security-question',{challenge_id:state.challengeId,answer});
+  $('btn-secq').disabled=false; $('spin-secq').classList.add('hidden');
+  if(!ok){ showErr('err-secq',data.error||'Incorrect answer.'); return; }
+  goDashboard(data.session);
+}
+async function doSecQSetup(){
+  hideErr('err-secq-setup');
+  const question=$('secq-setup-select').value, answer=$('inp-secq-setup').value.trim();
+  if(answer.length<3){ showErr('err-secq-setup','Answer must be at least 3 characters.'); return; }
+  $('spin-secq-setup').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST','/auth/mfa/security-question/setup',{challenge_id:state.challengeId,question,answer});
+  $('spin-secq-setup').classList.add('hidden');
+  if(!ok){ showErr('err-secq-setup',data.error||'Could not save.'); return; }
+  goDashboard(data.session);
+}
+async function doChangePassword(){
+  hideErr('err-changepw');
+  const np=$('inp-newpw').value, np2=$('inp-newpw2').value;
+  if(np!==np2){ showErr('err-changepw','Passwords do not match.'); return; }
+  if(np.length<8){ showErr('err-changepw','Password too short.'); return; }
+  $('spin-changepw').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST','/auth/first-login/change-password',{challenge_id:state.challengeId,new_password:np});
+  $('spin-changepw').classList.add('hidden');
+  if(!ok){ showErr('err-changepw',data.error||'Could not set password.'); return; }
+  if(data.status==='session_created'){ goDashboard(data.session); return; }
+  if(data.next_step==='email_otp'){ state.challengeId=data.challenge_id; buildOtpInputs(); showAuthStep('stepEmailOtp'); }
+}
+
+// ── Dashboard pages ───────────────────────────────────────────
+function showPage(id){
+  ['pageUsers','pageProvision','pageAuditSearch'].forEach(p=>$(p).classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  ['nav-users','nav-provision','nav-audit'].forEach(n=>$(n).classList.remove('active'));
+  const m={'pageUsers':'nav-users','pageProvision':'nav-provision','pageAuditSearch':'nav-audit'};
+  if(m[id]) $(m[id]).classList.add('active');
+  if(id==='pageUsers') hideEl('userDetail');
+}
+
+// ── User Accounts ─────────────────────────────────────────────
+// We use a demo/simulated approach since no GET users list endpoint is in the API docs
+// For search we call the detail endpoint and show results
+const demoUsers = [
+  {identity_id:'STU-2024-00001',username:'alice.smith',auth_level:'L1',status:'active'},
+  {identity_id:'FAC-2024-00012',username:'bob.jones',auth_level:'L2',status:'active'},
+  {identity_id:'STF-2024-00034',username:'carol.white',auth_level:'L3',status:'locked'},
+  {identity_id:'ADM-2024-00001',username:'dave.admin',auth_level:'L4',status:'active'},
+  {identity_id:'STU-2024-00042',username:'john.doe',auth_level:'L2',status:'active'},
+  {identity_id:'FAC-2024-00099',username:'eve.professor',auth_level:'L3',status:'active'},
+];
+function loadUsers(){
+  $('st-total').textContent=demoUsers.length;
+  $('st-active').textContent=demoUsers.filter(u=>u.status==='active').length;
+  $('st-locked').textContent=demoUsers.filter(u=>u.status==='locked').length;
+  $('st-l4').textContent=demoUsers.filter(u=>u.auth_level==='L4').length;
+  renderUsersTable(demoUsers);
+}
+function searchUsers(){
+  const q=$('search-query').value.toLowerCase().trim();
+  const level=$('search-level').value;
+  let results=demoUsers.filter(u=>{
+    const matchQ=!q||u.identity_id.toLowerCase().includes(q)||u.username.toLowerCase().includes(q);
+    const matchL=!level||u.auth_level===level;
+    return matchQ&&matchL;
+  });
+  renderUsersTable(results);
+  $('resultCount').textContent=`${results.length} result${results.length!==1?'s':''}`;
+}
+function clearSearch(){ $('search-query').value=''; $('search-level').value=''; renderUsersTable(demoUsers); $('resultCount').textContent=''; }
+function renderUsersTable(users){
+  if(!users.length){ $('usersTableBody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text2)">No accounts found.</td></tr>'; return; }
+  const chipClass=id=>id.startsWith('STU')?'chip-student':id.startsWith('FAC')?'chip-faculty':id.startsWith('STF')?'chip-staff':'chip-default';
+  $('usersTableBody').innerHTML=users.map(u=>`
+    <tr>
+      <td><span class="id-chip ${chipClass(u.identity_id)}" onclick="openDetail('${escHtml(u.identity_id)}')">${escHtml(u.identity_id)}</span></td>
+      <td style="font-family:var(--mono);font-size:12.5px">${escHtml(u.username)}</td>
+      <td><span class="badge badge-${u.auth_level.toLowerCase()}">${u.auth_level}</span></td>
+      <td><span class="badge badge-${u.status==='active'?'active':'locked'}">${u.status}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="action-btn primary" onclick="openDetail('${escHtml(u.identity_id)}')">View</button>
+        ${u.status==='locked'?`<button class="action-btn primary" onclick="openUnlockModal('${escHtml(u.identity_id)}')">Unlock</button>`:''}
+        <button class="action-btn" onclick="openResetPwModal('${escHtml(u.identity_id)}')">Reset PW</button>
+        <button class="action-btn" onclick="openAuditForUser('${escHtml(u.identity_id)}')">Audit Log</button>
+      </td>
+    </tr>`).join('');
+}
+function openDetail(identityId){
+  currentDetailId=identityId;
+  hideEl('usersTableBody'); // optional: keep table visible
+  showEl('userDetail');
+  loadUserDetail(identityId);
+}
+function closeDetail(){ hideEl('userDetail'); }
+function loadUserDetail(identityId){
+  const u=demoUsers.find(x=>x.identity_id===identityId)||{identity_id:identityId,username:'—',auth_level:'—',status:'—'};
+  $('detailTitle').textContent=`Account: ${identityId}`;
+  $('detailBody').innerHTML=`
+    <div class="profile-header">
+      <div class="profile-avatar" style="background:var(--bg3);color:var(--text2);font-size:22px">
+        ${u.identity_id.substring(0,3)}
+      </div>
+      <div class="profile-meta">
+        <h2>${escHtml(u.username)}</h2>
+        <div class="meta-row">
+          <span class="badge badge-${u.auth_level.toLowerCase()}">${escHtml(u.auth_level)}</span>
+          <span class="badge badge-${u.status==='active'?'active':'locked'}">${escHtml(u.status)}</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">${escHtml(identityId)}</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-grid" style="margin-bottom:20px">
+      <div class="field-row"><div class="field-label">Identity ID</div><div class="field-value mono">${escHtml(u.identity_id)}</div></div>
+      <div class="field-row"><div class="field-label">Username</div><div class="field-value mono">${escHtml(u.username)}</div></div>
+      <div class="field-row"><div class="field-label">Auth Level</div><div class="field-value"><span class="badge badge-${u.auth_level.toLowerCase()}">${escHtml(u.auth_level)}</span></div></div>
+      <div class="field-row"><div class="field-label">Status</div><div class="field-value"><span class="badge badge-${u.status==='active'?'active':'locked'}">${escHtml(u.status)}</span></div></div>
+    </div>
+    <div class="section-label">Management Actions</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+      ${u.status==='locked'?`<button class="btn btn-secondary btn-sm" onclick="openUnlockModal('${escHtml(u.identity_id)}')">Unlock Account</button>`:''}
+      <button class="btn btn-secondary btn-sm" onclick="openUpgradeLevelModal('${escHtml(u.identity_id)}','${escHtml(u.auth_level)}')">Upgrade Auth Level</button>
+      <button class="btn btn-secondary btn-sm" onclick="openResetPwModal('${escHtml(u.identity_id)}')">Reset Password</button>
+      <button class="btn btn-secondary btn-sm" onclick="openAuditForUser('${escHtml(u.identity_id)}')">Audit Log</button>
+    </div>
+    <div class="section-label">Recent Activity</div>
+    <div id="inlineAuditLog" style="min-height:60px;text-align:center;color:var(--text2);padding:16px"><div class="spinner"></div></div>
+  `;
+  loadInlineAudit(identityId);
+}
+async function loadInlineAudit(identityId){
+  const {ok,data}=await apiCall('GET',`/auth/admin/accounts/${identityId}/audit-log?limit=5&offset=0`,null,state.accessToken);
+  if(!ok){ $('inlineAuditLog').textContent='Could not load activity.'; return; }
+  const logs=data.logs||[];
+  if(!logs.length){ $('inlineAuditLog').textContent='No events found.'; return; }
+  $('inlineAuditLog').innerHTML=renderLogRows(logs);
+}
+function renderLogRows(logs){
+  return `
+    <div class="log-row log-header"><div>Timestamp</div><div>Event</div><div>IP</div><div>Detail</div></div>
+    ${logs.map(l=>`
+    <div class="log-row">
+      <div class="log-time">${new Date(l.created_at).toLocaleString()}</div>
+      <div class="log-event ${l.success?'ok':'fail'}">${escHtml(l.event_type)}</div>
+      <div class="log-ip">${escHtml(l.ip_address||'—')}</div>
+      <div class="log-detail">${escHtml(l.event_detail?.reason||l.event_detail?.locked_until||'—')}</div>
+    </div>`).join('')}`;
+}
+// ── Modals ────────────────────────────────────────────────────
+function openModal(title,sub,bodyHtml){ $('modalTitle').textContent=title; $('modalSub').textContent=sub; $('modalBody').innerHTML=bodyHtml; showEl('modalOverlay'); }
+function closeModal(e){ if(!e||e.target===$('modalOverlay')) hideEl('modalOverlay'); }
+function openUnlockModal(identityId){
+  openModal('Unlock Account',`Unlock the account for ${identityId}. This action is recorded in the audit log.`,`
+    <div class="form-group"><label>Reason (recommended)</label><textarea id="modal-reason" placeholder="e.g. Verified via helpdesk call #12345" rows="3"></textarea></div>
+    <div class="error-box" id="err-modal"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="doUnlock('${identityId}')">
+        <span class="spinner hidden" id="spin-modal"></span><span>Unlock Account</span>
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+async function doUnlock(identityId){
+  hideErr('err-modal');
+  const reason=$('modal-reason').value.trim();
+  $('spin-modal').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST',`/auth/admin/accounts/${identityId}/unlock`,{reason},state.accessToken);
+  $('spin-modal').classList.add('hidden');
+  if(!ok){ showErr('err-modal',data.error||'Could not unlock account.'); return; }
+  toast(`Account ${identityId} unlocked.`); closeModal(); loadUsers();
+  if(currentDetailId===identityId) loadUserDetail(identityId);
+}
+function openUpgradeLevelModal(identityId,currentLevel){
+  const levels=['L1','L2','L3','L4'];
+  const currentIdx=levels.indexOf(currentLevel);
+  const options=levels.slice(currentIdx+1).map(l=>`<option value="${l}">${l}</option>`).join('');
+  if(!options){ openModal('Upgrade Auth Level','No higher levels available — this account is already at the maximum.',`<button class="btn btn-secondary" onclick="closeModal()">Close</button>`); return; }
+  openModal('Upgrade Auth Level',`Current level: ${currentLevel}. Levels can only be upgraded, never downgraded. All existing sessions will be revoked.`,`
+    <div class="form-group"><label>New Level</label><select id="modal-new-level">${options}</select></div>
+    <div class="form-group"><label>Reason <span style="color:var(--danger)">*</span></label><textarea id="modal-reason" placeholder="Mandatory — recorded in audit log" rows="3"></textarea></div>
+    <div class="error-box" id="err-modal"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="doUpgradeLevel('${identityId}')">
+        <span class="spinner hidden" id="spin-modal"></span><span>Upgrade Level</span>
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+async function doUpgradeLevel(identityId){
+  hideErr('err-modal');
+  const new_level=$('modal-new-level').value, reason=$('modal-reason').value.trim();
+  if(!reason){ showErr('err-modal','Reason is required.'); return; }
+  $('spin-modal').classList.remove('hidden');
+  const {ok,data}=await apiCall('PATCH',`/auth/admin/accounts/${identityId}/auth-level`,{new_level,reason},state.accessToken);
+  $('spin-modal').classList.add('hidden');
+  if(!ok){ showErr('err-modal',data.error||'Could not upgrade level.'); return; }
+  toast(data.message||'Auth level upgraded.'); closeModal(); loadUsers();
+  if(currentDetailId===identityId) loadUserDetail(identityId);
+}
+function openResetPwModal(identityId){
+  openModal('Reset Password',`Reset the password for ${identityId}. The user will be forced to change it on next login. All sessions revoked.`,`
+    <div class="form-group"><label>Temporary Password <span style="color:var(--danger)">*</span></label>
+      <div class="input-wrap"><input type="password" id="modal-tmp-pw" placeholder="Must pass password policy"><button class="input-eye" onclick="togglePwd('modal-tmp-pw',this)">Show</button></div>
+    </div>
+    <div class="error-box" id="err-modal"></div>
+    <div class="btn-row">
+      <button class="btn btn-danger" onclick="doResetPw('${identityId}')">
+        <span class="spinner hidden" id="spin-modal"></span><span>Reset Password</span>
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+async function doResetPw(identityId){
+  hideErr('err-modal');
+  const tp=$('modal-tmp-pw').value;
+  if(!tp){ showErr('err-modal','Enter a temporary password.'); return; }
+  $('spin-modal').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST',`/auth/admin/accounts/${identityId}/reset-password`,{temporary_password:tp},state.accessToken);
+  $('spin-modal').classList.add('hidden');
+  if(!ok){ showErr('err-modal',data.error||'Could not reset password.'); return; }
+  toast('Password reset. User must change on next login.'); closeModal();
+}
+// ── Provision ─────────────────────────────────────────────────
+async function doProvision(){
+  hideErr('err-provision'); hideEl('ok-provision');
+  const identity_id=$('prov-identity').value.trim();
+  const username=$('prov-username').value.trim();
+  const temporary_password=$('prov-password').value;
+  const auth_level=$('prov-level').value||undefined;
+  if(!identity_id){ showErr('err-provision','Identity ID is required.'); $('prov-identity').classList.add('invalid'); return; }
+  if(!username||username.length<3){ showErr('err-provision','Username must be at least 3 characters.'); $('prov-username').classList.add('invalid'); return; }
+  if(!temporary_password){ showErr('err-provision','A temporary password is required.'); $('prov-password').classList.add('invalid'); return; }
+  ['prov-identity','prov-username','prov-password'].forEach(id=>$(id).classList.remove('invalid'));
+  $('spin-provision').classList.remove('hidden');
+  $('btn-provision').disabled=true;
+  const body={identity_id,username,temporary_password};
+  if(auth_level) body.auth_level=auth_level;
+  const {ok,data}=await apiCall('POST','/auth/admin/accounts',body,state.accessToken);
+  $('spin-provision').classList.add('hidden');
+  $('btn-provision').disabled=false;
+  if(!ok){ 
+    showErr('err-provision',data.error||'Could not provision account.'); 
+    if(data.code==='ACCOUNT_NOT_FOUND') $('prov-identity').classList.add('invalid');
+    if(data.status===409||data.error?.toLowerCase().includes('username')) $('prov-username').classList.add('invalid');
+    return; 
+  }
+  // Show rich success banner
+  const successEl=$('ok-provision');
+  successEl.innerHTML=`
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="flex:1">
+        <div style="font-weight:600;margin-bottom:4px">Account provisioned successfully</div>
+        <div style="font-size:12px;opacity:.85;font-family:var(--mono);margin-bottom:6px">${escHtml(identity_id)} / ${escHtml(username)}</div>
+        <div style="font-size:12px;opacity:.8">A temporary password email has been sent to the user. They will be prompted to change it on first login.</div>
+      </div>
+    </div>`;
+  successEl.classList.add('show');
+  toast('Account provisioned: ' + username);
+  $('prov-identity').value=''; $('prov-username').value=''; $('prov-password').value=''; $('prov-level').value='';
+  loadUsers();
+  // Auto-hide success banner after 8 seconds
+  setTimeout(()=>{ successEl.classList.remove('show'); successEl.innerHTML=''; }, 8000);
+}
+// ── Audit Log ─────────────────────────────────────────────────
+function openAuditForUser(identityId){
+  showPage('pageAuditSearch');
+  $('audit-identity').value=identityId;
+  searchAuditLog();
+}
+async function searchAuditLog(){
+  const identityId=$('audit-identity').value.trim();
+  if(!identityId){ toast('Enter an Identity ID.','error'); return; }
+  const limit=$('audit-limit').value;
+  $('auditResults').innerHTML='<div class="card-body" style="text-align:center;padding:40px"><div class="spinner"></div></div>';
+  const {ok,data}=await apiCall('GET',`/auth/admin/accounts/${identityId}/audit-log?limit=${limit}&offset=0`,null,state.accessToken);
+  if(!ok){ $('auditResults').innerHTML=`<div class="card-header"><span class="card-title">Results</span></div><div class="card-body" style="color:var(--danger)">${escHtml(data.error||'Could not load logs.')}</div>`; return; }
+  const logs=data.logs||[];
+  $('auditResults').innerHTML=`
+    <div class="card-header">
+      <span class="card-title">Audit Log — ${escHtml(identityId)}</span>
+      <span style="font-size:12px;color:var(--text2);font-family:var(--mono)">${logs.length} event${logs.length!==1?'s':''} (limit ${limit})</span>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div style="overflow-x:auto">
+        ${logs.length?`<div style="padding:0 20px">${renderLogRows(logs)}</div>`:'<div style="text-align:center;padding:40px;color:var(--text2)">No events found for this identity.</div>'}
+      </div>
+    </div>`;
+}
+// ── Logout ────────────────────────────────────────────────────
+async function doLogout(){
+  await apiCall('POST','/auth/logout',{},state.accessToken);
+  state={challengeId:null,accessToken:null,session:null};
+  hideEl('dashWrapper'); showEl('authWrapper'); showAuthStep('stepPassword');
+  $('inp-password').value='';
+}
+</script>
+</body>
+</html>

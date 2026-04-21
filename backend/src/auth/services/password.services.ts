@@ -129,7 +129,7 @@ export class PasswordService {
     const valid = await this.verify(inputedCurrentPasswordPlain, current.password_hash);
     if (!valid) { throw new AuthError('Current password is incorrect.', "INVALID_CREDENTIALS", 400 )}
     // histocy ckeck
-    const reused = await this.isPasswordReused(identity_id, inputedCurrentPasswordPlain);
+    const reused = await this.isPasswordReused(identity_id, newPassword);
     if (reused) { 
       throw new AuthError (
         `Password was used recently. you can't use one of your last ${AUTH_CONFIG.password.historyLimit} passwords`,

@@ -10,6 +10,7 @@ export function errorHandler(
   _next: NextFunction
 ): void {
   console.log(`💢 unhandled error: ${err.message}`);
+  console.log(err.stack);
   res.status(500).json({
     success: false,
     message: 'Internal server error',

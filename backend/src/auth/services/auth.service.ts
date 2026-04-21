@@ -22,6 +22,9 @@ import {
   LoginRequest,
   LoginStep1Response,
   MFAStep,
+  MFAStepResponse,
+  FirstLoginPasswordChangeRequest,
+  ChangePasswordRequest,
 } from '../types/auth.types';
 
 
@@ -60,7 +63,7 @@ export class AuthService {
     const identity = await this.repo.getIdentityContext(identity_id);
     if (!identity) { throw new AuthError('Identity not found.', "ACCOUNT_NOT_FOUND", 404); }
 
-    // Determine auth level if not explicitly proviede
+    // Determine auth level if not explicitly provided
     const auth_level = request.auth_level ?? (await this.determineAuthLevel(identity));
 
     // Validate temporary password policy
@@ -105,7 +108,7 @@ export class AuthService {
       } else {
         await this.auditService.loginFailed(username, 'account_locked', ip_address, user_agent, account?.identity_id);
         const until = account.locked_until  
-          ? ` until ${account.locked_until?.toISOString()}` : ' permanently';
+          ? ` until ${account.locked_until}` : ' permanently';
         throw new AuthError (`Account is locked ${until}. contact your system admin.`, "ACCOUNT_LOCKED", 423);
       }
     }
@@ -213,35 +216,6 @@ export class AuthService {
 // ==========================================================================
 // FIRST LOGIN - Foreced password change
 // ==========================================================================
-  private async validateChallenge(
-    challenge_id: string,
-    requiredCompletedSteps: MFAStep[],
-  ) {
-    const challenge = await this.repo.findChallenge(challenge_id);
-
-    if (!challenge) { throw new AuthError('challange not found or has expired. please start the login process again', 'CHALLENGE_EXPIRED', 400); }
-
-    // ensure required preceding steps were completed
-    for (const step of requiredCompletedSteps) {
-      if (!challenge.completed_steps.includes(step)) {
-        throw new AuthError(`stpe ${step} must be completed before this step.`, 'INVALID_STEP_ORDER', 400);
-      }
-    }
-
-    return challenge;
-  }
-
-  private async getAccountOrThrow(identity_id: string) {
-    const account = await this.repo.findAccountById(identity_id);
-    if (!account) throw new AuthError('auth account not found.', 'ACCOUNT_NOT_FOUND', 404);
-    return account;
-  }
-
-  private async getIdentityContextOrThrow(identity_id: string) {
-    const identity = await this.repo.getIdentityContext(identity_id);
-    if (!identity) throw new AuthError('identity not found', 'ACCOUNT_NOT_FOUND', 404);
-  }
-
   async completeFirstLoginPasswordChange(
     request: FirstLoginPasswordChangeRequest,
   ): Promise<MFAStepResponse> {
@@ -286,7 +260,7 @@ export class AuthService {
     await this.mfaService.sendEmailOTP(
       challenge.identity_id,
       account.username,
-      identity.personal_email,
+      'test@gmail.com',
       'login',
       challenge_id,
     );
@@ -301,6 +275,329 @@ export class AuthService {
 // ==========================================================================
 // STEP 2 — EMAIL OTP VERIFICATION
 // ==========================================================================
+  async verifyEmailOTP(
+    challenge_id: string,
+    otp: string,
+    ip_address?: string,
+  ): Promise<MFAStepResponse> {
+    const challenge = await this.validateChallenge(challenge_id, ['password']);
+    const account = await this.getAccountOrThrow(challenge.identity_id);
 
+  try {
+    await this.mfaService.verifyEmailOTP(challenge.identity_id, 'login', otp);
+  } catch (err) {
+    await this.auditService.mfaEmailOTPFailed(challenge.identity_id, account.username, ip_address);
+    throw err;
+  }
 
+  await this.repo.addCompletedStep(challenge_id, 'email_otp');
+  await this.auditService.mfaEmailOTPVerified(challenge.identity_id, account.username, ip_address);
+
+  // L2 complete — create session
+  if (account.auth_level === 'L2') {
+    return this.finalizeSession(challenge, account, 'L2');
+  }
+
+  // L3/L4 — check if TOTP is set up
+  const totp = await this.repo.getTOTP(challenge.identity_id);
+  if (!totp?.is_verified) {
+    // TOTP not yet configured — initiate setup
+    const setupData = await this.mfaService.initiateTOTPSetup(
+      challenge.identity_id, account.username,
+    );
+    await this.auditService.mfaTOTPSetup(challenge.identity_id, account.username);
+    return {
+      status: 'setup_required',
+      challenge_id,
+      next_step: 'totp',
+      totp_setup: setupData,
+    };
+  }
+
+  return { status: 'next_step', challenge_id, next_step: 'totp' };
+}
+
+// ==========================================================================
+// STEP 3 — TOTP VERIFICATION
+// ==========================================================================
+  async verifyTOTP(
+    challenge_id: string,
+    totp_token: string,
+    ip_address?: string,
+  ): Promise<MFAStepResponse> {
+    const challenge = await this.validateChallenge(challenge_id, ['password', 'email_otp']);
+    const account = await this.getAccountOrThrow(challenge.identity_id);
+
+    try {
+      await this.mfaService.verifyTOTP(challenge.identity_id, totp_token);
+    } catch (err) {
+      await this.auditService.mfaTOTPFailed(challenge.identity_id, account.username, ip_address);
+      throw err;
+    }
+
+    await this.repo.addCompletedStep(challenge_id, 'totp');
+    await this.auditService.mfaTOTPVerified(challenge.identity_id, account.username, ip_address);
+
+    // L3 complete — create session
+    if (account.auth_level === 'L3') {
+      return this.finalizeSession(challenge, account, 'L3');
+    }
+
+    // L4 — move to security question
+    const question = await this.repo.getActiveSecurityQuestion(challenge.identity_id);
+    if (!question) {
+      // Security question not yet configured
+      return {
+        status: 'setup_required',
+        challenge_id,
+        next_step: 'security_question',
+      };
+    }
+
+    return { status: 'next_step', challenge_id, next_step: 'security_question' };
+  }
+// ==========================================================================
+// STEP 4 — SECURITY QUESTION (L4 only)
+// ==========================================================================
+    async verifySecurityQuestion(
+    challenge_id: string,
+    answer: string,
+    ip_address?: string,
+  ): Promise<MFAStepResponse> {
+    const challenge = await this.validateChallenge(challenge_id, ['password', 'email_otp', 'totp']);
+    const account = await this.getAccountOrThrow(challenge.identity_id);
+
+    try {
+      await this.mfaService.verifySecurityQuestion(challenge.identity_id, answer);
+    } catch (err) {
+      await this.auditService.mfaSecurityQuestionFailed(
+        challenge.identity_id, account.username, ip_address,
+      );
+      throw err;
+    }
+
+    await this.repo.addCompletedStep(challenge_id, 'security_question');
+    await this.auditService.mfaSecurityQuestionVerified(
+      challenge.identity_id, account.username, ip_address,
+    );
+
+    return this.finalizeSession(challenge, account, 'L4');
+  }
+
+// ==========================================================================
+// TOTP CONFIRMATION (during setup flow)
+// ==========================================================================
+  async confirmTOTPSetup(challenge_id: string, totp_token: string): Promise<MFAStepResponse> {
+    const challenge = await this.validateChallenge(challenge_id, ['password', 'email_otp']);
+    const account = await this.getAccountOrThrow(challenge.identity_id);
+
+    await this.mfaService.confirmTOTPSetup(challenge.identity_id, totp_token);
+    await this.repo.addCompletedStep(challenge_id, 'totp');
+    await this.auditService.mfaTOTPVerified(challenge.identity_id, account.username);
+
+    if (account.auth_level === 'L3') {
+      return this.finalizeSession(challenge, account, 'L3');
+    }
+
+    return { status: 'next_step', challenge_id, next_step: 'security_question' };
+  }
+
+// ==========================================================================
+// SECURITY QUESTION SETUP (during first L4 login)
+// ==========================================================================
+  async setupSecurityQuestion(
+    challenge_id: string,
+    question: string,
+    answer: string,
+  ): Promise<MFAStepResponse> {
+    const challenge = await this.validateChallenge(challenge_id, ['password', 'email_otp', 'totp']);
+    const account = await this.getAccountOrThrow(challenge.identity_id);
+
+    await this.mfaService.setupSecurityQuestion(challenge.identity_id, question, answer);
+    await this.auditService.mfaSecurityQuestionSet(challenge.identity_id, account.username);
+
+    await this.mfaService.verifySecurityQuestion(challenge.identity_id, answer);
+    await this.repo.addCompletedStep(challenge_id, 'security_question');
+
+    return this.finalizeSession(challenge, account, 'L4');
+  }
+
+// ==========================================================================
+// AUTHENTICATED ACTIONS
+// ==========================================================================
+    /** Self-service password change (user must provide current password) */
+  async changePassword(
+    identity_id: string,
+    request: ChangePasswordRequest,
+    ip_address?: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(identity_id);
+
+    await this.passwordService.userChangePassword(
+      identity_id,
+      account.username,
+      request.new_password,
+      request.current_password,
+    );
+
+    // Revoke all other sessions (password change = new security context)
+    await this.sessionService.revokeAllSessions(identity_id);
+    await this.auditService.passwordChanged(identity_id, account.username, ip_address);
+
+  }
+
+  async logout(identity_id: string, jti: string): Promise<void> {
+    const account = await this.getAccountOrThrow(identity_id);
+    await this.sessionService.revokeCurrentSession(jti);
+    await this.auditService.sessionRevoked(identity_id, account.username, 'user_logout');
+  }
+
+  async getActiveSessions(identity_id: string) {
+    return this.sessionService.getActiveSessions(identity_id);
+  }
+
+  /** Returns the security question text so the UI can display it */
+  async getSecurityQuestion(identity_id: string): Promise<string> {
+    return this.mfaService.getSecurityQuestion(identity_id);
+  }
+
+// ==========================================================================
+// ADMIN OPERATIONS
+// ==========================================================================
+  async adminUnlockAccount(
+    target_identity_id: string,
+    reason: string,
+    admin_id: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(target_identity_id);
+    await this.repo.unlockAccount(target_identity_id);
+    await this.auditService.accountUnlocked(target_identity_id, account.username, admin_id);
+  }
+
+  async adminChangeAuthLevel(
+    target_identity_id: string,
+    new_level: AuthLevel,
+    admin_id: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(target_identity_id);
+    const current_level = account.auth_level;
+
+    // Auth level can only be upgraded, never downgraded (spec: no downgrade)
+    const levels: AuthLevel[] = ['L1', 'L2', 'L3', 'L4'];
+    if (levels.indexOf(new_level) < levels.indexOf(current_level)) {
+      throw new AuthError(
+        `Cannot downgrade auth level from ${current_level} to ${new_level}.`,
+        'FORBIDDEN',
+        403,
+      );
+    }
+
+    await this.repo.updateAuthLevel(target_identity_id, new_level);
+    await this.auditService.log({
+      identity_id: target_identity_id,
+      username: account.username,
+      event_type: 'account_provisioned',
+      event_detail: { action: 'auth_level_changed', from: current_level, to: new_level, by: admin_id },
+      success: true,
+    });
+
+    // Revoke existing sessions — user must re-authenticate with new level
+    await this.sessionService.revokeAllSessions(target_identity_id);
+  }
+
+  async adminResetPassword(
+    target_identity_id: string,
+    new_temporary_password: string,
+    admin_id: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(target_identity_id);
+
+    // Change password without requiring current password
+    await this.passwordService.adminResetPassword(
+      target_identity_id,
+      account.username,
+      new_temporary_password,
+    );
+
+    // Force re-login
+    await this.repo.markFirstLoginComplete(target_identity_id); // reset to force change
+    // Note: we set is_first_login back to TRUE manually for a forced reset
+    await this.pool_updateFirstLogin(target_identity_id, true);
+
+    await this.sessionService.revokeAllSessions(target_identity_id);
+    await this.auditService.passwordChanged(target_identity_id, account.username);
+  }
+
+  private async pool_updateFirstLogin(identity_id: string, value: boolean): Promise<void> {
+    // Direct query because the repo only has markFirstLoginComplete(false)
+    await this.repo['pool'].query(
+      `UPDATE auth_accounts SET is_first_login = $2, updated_at = NOW() WHERE identity_id = $1`,
+      [identity_id, value],
+    );
+  }
+
+  async adminGetAuditLog(identity_id: string, limit = 100, offset = 0) {
+    return this.auditService.getAccountAuditLog(identity_id, limit, offset);
+  }
+
+// ==========================================================================
+// PRIVATE HELPERS
+// ==========================================================================
+  private async validateChallenge(
+    challenge_id: string,
+    requiredCompletedSteps: MFAStep[],
+  ) {
+    const challenge = await this.repo.findChallenge(challenge_id);
+
+    if (!challenge) { throw new AuthError('challange not found or has expired. please start the login process again', 'CHALLENGE_EXPIRED', 400); }
+
+    // ensure required preceding steps were completed
+    for (const step of requiredCompletedSteps) {
+      if (!challenge.completed_steps.includes(step)) {
+        throw new AuthError(`stpe ${step} must be completed before this step.`, 'INVALID_STEP_ORDER', 400);
+      }
+    }
+
+    return challenge;
+  }
+
+  private async getAccountOrThrow(identity_id: string) {
+    const account = await this.repo.findAccountById(identity_id);
+    if (!account) throw new AuthError('auth account not found.', 'ACCOUNT_NOT_FOUND', 404);
+    return account;
+  }
+
+  private async getIdentityContextOrThrow(identity_id: string) {
+    const identity = await this.repo.getIdentityContext(identity_id);
+    if (!identity) throw new AuthError('identity not found', 'ACCOUNT_NOT_FOUND', 404);
+  }
+
+  private async finalizeSession(
+  challenge: { challenge_id: string; identity_id: string; ip_address: string | null; user_agent: string | null },
+  account: { identity_id: string; username: string },
+  auth_level: AuthLevel,
+  ): Promise<MFAStepResponse> {
+
+    const session = await this.sessionService.createSession(
+      account.identity_id,
+      account.username,
+      auth_level,
+      challenge.ip_address ?? undefined,
+      challenge.user_agent ?? undefined,
+    );
+
+    await this.repo.deleteChallenge(challenge.challenge_id);
+
+    await this.auditService.loginSuccess(
+      account.identity_id, account.username,
+      challenge.ip_address ?? undefined,
+      challenge.user_agent ?? undefined,
+    );
+    await this.auditService.sessionCreated(
+      account.identity_id, account.username,
+      challenge.ip_address ?? undefined,
+    ); 
+  
+    return { status: 'session_created', session };
+  }
 }

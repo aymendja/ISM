@@ -69,9 +69,9 @@ export class AuthRepository {
     await this.pool.query(
       `UPDATE auth_accounts
       SET
-        failed_attempts = failed_attempts + 1
-        is_locked       = $2
-        locked_until    = $3
+        failed_attempts = failed_attempts + 1,
+        is_locked       = $2,
+        locked_until    = $3,
         locked_reason   = $4
       WHERE identity_id = $1`,
       [identity_id, lock, lock_until ?? null, lock_reason ?? null],
@@ -103,7 +103,7 @@ export class AuthRepository {
   async updatePasswordChangedAt(identity_id: string): Promise<void> {
     await this.pool.query(
       `UPDATE auth_accounts
-      SET password_changed_at = NOW(),
+      SET password_changed_at = NOW()
       WHERE identity_id = $1`,
       [identity_id],
     );

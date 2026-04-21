@@ -8,6 +8,9 @@ import { IdentityController } from './identity/controllers/identity.controller';
 import { buildIdentityRouter } from './identity/routes/identity.routes';
 import { errorHandler } from './shared/middleware/error.middleware';
 
+import { createAuthRouter }       from './auth/routes/auth.routes';
+import { EmailSender }            from './config/email.sender';
+
 
 const app = express();
 
@@ -21,7 +24,11 @@ app.use(express.urlencoded({ extended: true }));
 const identityService     = new IdentityService(pool);
 const identityController  = new IdentityController(identityService);
 
+const emailSender =  new EmailSender();
+
 app.use('/api/identities', buildIdentityRouter(identityController));
+
+app.use('/api/auth',       createAuthRouter(pool, emailSender));
 
 
 // health-check endpoint

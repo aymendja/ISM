@@ -46,6 +46,7 @@ export class AuthController {
 
   // FIRST LOGIN: forc password change
   // POST /auth/first-login/change-password
+  // {challange_id, new_password, current_password}
   firstLoginChangePassword = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { challenge_id, new_password, current_password} = req.body;
@@ -117,7 +118,7 @@ export class AuthController {
   // POST /auth/mfa/security-question - verifies the answer
   getSecurityQuestion = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { challenge_id } = req.body;
+      const { challenge_id } = req.query;
 
       if (!challenge_id || typeof challenge_id !== 'string' ) {
         res.status(400).json({ error: 'challenge_id query param is required.' }); 
@@ -238,8 +239,8 @@ export class AuthController {
   // POST /auth/admin/accounts/:identity_id/unlock
   adminUnlockAccount = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { identity_id } = req.params;
-      const { reason } = req.body;
+      const identity_id = String(req.params.identity_id);
+      const reason = req.body?.reason ?? "no reason provided";
 
       await this.authService.adminUnlockAccount(identity_id, reason ?? 'admin_manual_unlock', req.auth?.sub ?? 'system');
 
@@ -253,7 +254,7 @@ export class AuthController {
   // PATCH /auth/admin/accounts/:identity_id/auth-level
   adminChangeAuthLevel = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { identity_id } = req.params;
+      const identity_id = String(req.params.identity_id);
       const { new_level} = req.body;
 
       if (!new_level) { res.status(400).json({ error: 'new_level are required.' }); return; }
@@ -270,7 +271,7 @@ export class AuthController {
   // POST /auth/admin/accounts/:identity_id/reset-password
   adminResetPassword = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { identity_id } = req.params;
+      const identity_id = String(req.params.identity_id);
       const { temporary_password } = req.body;
 
       if (!temporary_password) { res.status(400).json({ error: 'temporary_password is required.' }); return;}
@@ -287,7 +288,7 @@ export class AuthController {
   // GET /auth/admin/accounts/:identity_id/audit-log?limit=100&offset=0
   adminGetAuditLog = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { identity_id } = req.params;
+      const identity_id = String(req.params.identity_id);
       const limit  = Math.min(parseInt(req.query.limit  as string) || 100, 500);
       const offset = parseInt(req.query.offset as string) || 0;
 

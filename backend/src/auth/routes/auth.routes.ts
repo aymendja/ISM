@@ -34,8 +34,9 @@ import { SessionService } from '../services/session.services';
 import { AuditService } from '../services/audit.services';
 import { AuthService } from "../services/auth.service";
 import { AuthController } from "../controllers/auth.controller";
+import { EmailSender } from "../../config/email.sender";
 
-//import { EmailSender } from "../../config/email.sender";
+// import { EmailSender } from "../../config/email.sender";
 
 export function createAuthRouter(pool: Pool, emailSender: EmailSender): Router {
 

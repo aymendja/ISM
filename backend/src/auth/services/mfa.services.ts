@@ -55,6 +55,12 @@ export class MFAService {
     const record = await this.repo.getActiveEmailOTP(identity_id, purpose);
 
     if (!record) { throw new AuthError('OTP has expired or was not found.', 'OTP_EXPIRED', 400); }
+
+    const valid = await bcrypt.compare(submittedOTP.trim(), record.otp_hash);
+
+    if (!valid) { throw new AuthError('Invalid OTP code.', 'INVALID_OTP', 400); }
+
+    await this.repo.markOTPUsed(record.otp_id);
   }
 
 // --------------------------------------------------------------------------

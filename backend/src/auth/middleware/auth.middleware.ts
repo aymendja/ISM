@@ -4,7 +4,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { JWTPayload, AuthLevel } from '../types/auth.types';
-import { SessionService } from '../services/session.service';
+import { SessionService } from '../services/session.services';
 
 
 // Attach decoded JWT payload to every authenticated request

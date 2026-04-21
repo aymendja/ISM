@@ -201,6 +201,48 @@ export interface FirstLoginPasswordChangeRequest {
   current_password: string;
 }
 
+export interface VerifyEmailOTPRequest {
+  challenge_id: string;
+  otp: string;
+  ip_address?: string;
+}
+
+export interface VerifyTOTPRequest {
+  challenge_id: string;
+  totp_token: string;
+  ip_address?: string;
+}
+
+export interface VerifySecurityQuestionRequest {
+  challenge_id: string;
+  answer: string;
+  ip_address?: string;
+}
+
+export interface ChangePasswordRequest {
+  current_password: string;
+  new_password: string;
+}
+
+
+export interface SetupTOTPRequest {
+  totp_token: string;             // first TOTP code to verify setup
+}
+
+export interface SetupSecurityQuestionRequest {
+  question: string;
+  answer: string;
+}
+
+export interface AdminUnlockRequest {
+  reason?: string;
+}
+
+export interface AdminChangeAuthLevelRequest {
+  new_level: AuthLevel;
+  reason: string;
+}
+
 // ---------------------------------------------------------------------------
 // Audit log entry
 // ---------------------------------------------------------------------------
