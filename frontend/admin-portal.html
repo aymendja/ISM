@@ -389,7 +389,7 @@ tbody tr:last-child{border-bottom:none}
       </div>
       <div class="form-group">
         <label>Answer</label>
-        <input type="text" id="inp-secq-setup" placeholder="Minimum 3 characters">
+        <input type="text" id="inp-secq-setup" placeholder="Minimum 3 characters" onkeydown="if(event.key==='Enter')doSecQSetup()">
       </div>
       <button class="btn btn-primary btn-full" onclick="doSecQSetup()">
         <span class="spinner hidden" id="spin-secq-setup"></span><span>Save &amp; Sign In</span>
@@ -823,8 +823,9 @@ async function doTotp(){
   $('btn-totp').disabled=false; $('spin-totp').classList.add('hidden');
   if(!ok){ showErr('err-totp',data.error||'Incorrect code. Codes refresh every 30 seconds.'); return; }
   if(data.status==='session_created'){ goDashboard(data.session); return; }
-  state.challengeId=data.challenge_id;
-  if(data.status==='setup_required'&&data.next_step==='security_question'){ showAuthStep('stepSecQSetup'); return; }
+  // Always update challengeId from response before proceeding
+  if(data.challenge_id) state.challengeId=data.challenge_id;
+  if(data.status==='setup_required' && data.next_step==='security_question'){ showAuthStep('stepSecQSetup'); return; }
   if(data.next_step==='security_question'){ loadSecurityQuestion(); return; }
 }
 async function doTotpConfirm(){
@@ -836,8 +837,13 @@ async function doTotpConfirm(){
   $('spin-totp-setup').classList.add('hidden');
   if(!ok){ showErr('err-totp-setup',data.error||'Incorrect code.'); return; }
   if(data.status==='session_created'){ goDashboard(data.session); return; }
-  state.challengeId=data.challenge_id;
-  if(data.next_step==='security_question'){ data.status==='setup_required'?showAuthStep('stepSecQSetup'):loadSecurityQuestion(); return; }
+  // Always update challengeId before routing to next step
+  if(data.challenge_id) state.challengeId=data.challenge_id;
+  if(data.next_step==='security_question'){
+    if(data.status==='setup_required'){ showAuthStep('stepSecQSetup'); }
+    else { loadSecurityQuestion(); }
+    return;
+  }
 }
 function copyBackupCodes(){
   const codes=Array.from($('backupCodesGrid').children).map(c=>c.textContent).join('\n');
@@ -861,13 +867,23 @@ async function doSecQ(){
 }
 async function doSecQSetup(){
   hideErr('err-secq-setup');
-  const question=$('secq-setup-select').value, answer=$('inp-secq-setup').value.trim();
+  const question=$('secq-setup-select').value;
+  const answer=$('inp-secq-setup').value.trim();
+  if(!question){ showErr('err-secq-setup','Please select a security question.'); return; }
   if(answer.length<3){ showErr('err-secq-setup','Answer must be at least 3 characters.'); return; }
-  $('spin-secq-setup').classList.remove('hidden');
+  const btn=document.querySelector('#stepSecQSetup .btn-primary');
+  const spin=$('spin-secq-setup');
+  if(btn) btn.disabled=true;
+  spin.classList.remove('hidden');
   const {ok,data}=await apiCall('POST','/auth/mfa/security-question/setup',{challenge_id:state.challengeId,question,answer});
-  $('spin-secq-setup').classList.add('hidden');
-  if(!ok){ showErr('err-secq-setup',data.error||'Could not save.'); return; }
-  goDashboard(data.session);
+  spin.classList.add('hidden');
+  if(btn) btn.disabled=false;
+  if(!ok){ showErr('err-secq-setup',data.error||'Could not save security question.'); return; }
+  if(data.status==='session_created' && data.session){
+    goDashboard(data.session);
+  } else {
+    showErr('err-secq-setup','Unexpected response from server. Please try again.');
+  }
 }
 async function doChangePassword(){
   hideErr('err-changepw');

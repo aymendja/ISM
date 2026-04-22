@@ -71,6 +71,7 @@ input.invalid{border-color:var(--danger)!important;box-shadow:0 0 0 3px var(--da
 .input-wrap{position:relative}
 .input-wrap input{padding-right:42px}
 .input-eye{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--text3);padding:4px;border-radius:4px;font-size:14px;cursor:pointer;transition:color var(--transition)}
+.input-eye:hover{color:var(--accent)}
 .input-eye svg{pointer-events:none;display:block}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;line-height:1;transition:all var(--transition);white-space:nowrap;cursor:pointer}
 .btn-primary{background:var(--accent);color:#071a14;border:1px solid var(--accent);box-shadow:0 0 16px rgba(52,217,181,.15);width:100%;justify-content:center;padding:11px 18px}
@@ -220,10 +221,7 @@ tbody tr:last-child{border-bottom:none}
 
 <!-- Theme toggle (auth screens) -->
 <button class="theme-toggle-btn" id="themeToggle" title="Toggle theme">
-  <svg id="themeToggleIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <!-- moon icon (shown in dark mode to switch to light) -->
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-  </svg>
+  <svg id="themeToggleIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
 </button>
 
 <!-- ════════════════════ AUTH SCREENS ════════════════════ -->
@@ -248,7 +246,7 @@ tbody tr:last-child{border-bottom:none}
         <label>Password</label>
         <div class="input-wrap">
           <input type="password" id="inp-password" placeholder="••••••••" autocomplete="current-password">
-          <button class="input-eye" onclick="togglePwd('inp-password',this)" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="input-eye" onclick="togglePwd('inp-password',this)" aria-label="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
       <button class="btn btn-primary" id="btn-login" onclick="doLogin()">
@@ -402,21 +400,21 @@ tbody tr:last-child{border-bottom:none}
         <label>Current (Temporary) Password <span class="req">*</span></label>
         <div class="input-wrap">
           <input type="password" id="inp-currentpw" placeholder="The temporary password you received" autocomplete="current-password">
-          <button class="input-eye" onclick="togglePwd('inp-currentpw',this)" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="input-eye" onclick="togglePwd('inp-currentpw',this)" aria-label="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
       <div class="form-group">
         <label>New Password <span class="req">*</span></label>
         <div class="input-wrap">
           <input type="password" id="inp-newpw" placeholder="Choose a strong password" oninput="checkPolicy(this.value)" autocomplete="new-password">
-          <button class="input-eye" onclick="togglePwd('inp-newpw',this)" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="input-eye" onclick="togglePwd('inp-newpw',this)" aria-label="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
       <div class="form-group">
         <label>Confirm New Password <span class="req">*</span></label>
         <div class="input-wrap">
           <input type="password" id="inp-newpw2" placeholder="Repeat your new password" autocomplete="new-password">
-          <button class="input-eye" onclick="togglePwd('inp-newpw2',this)" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="input-eye" onclick="togglePwd('inp-newpw2',this)" aria-label="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
       <button class="btn btn-primary" onclick="doChangePassword()">
@@ -467,9 +465,7 @@ tbody tr:last-child{border-bottom:none}
         </div>
       </div>
       <button class="theme-btn" onclick="toggleTheme()">
-        <span class="theme-icon" id="themeIcon2">
-          <svg id="themeIcon2Svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </span>
+        <span class="theme-icon" id="themeIcon2"><svg id="themeIcon2Svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
         <span class="nav-label">Toggle Theme</span>
       </button>
       <button class="theme-btn" onclick="doLogout()" style="color:var(--danger)">
@@ -537,14 +533,14 @@ tbody tr:last-child{border-bottom:none}
             <label>Current Password</label>
             <div class="input-wrap">
               <input type="password" id="cur-pw" placeholder="Your current password">
-              <button class="input-eye" onclick="togglePwd('cur-pw',this)" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="input-eye" onclick="togglePwd('cur-pw',this)" aria-label="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
           <div class="form-group">
             <label>New Password</label>
             <div class="input-wrap">
               <input type="password" id="new-pw" placeholder="Choose a strong password" oninput="checkPolicy2(this.value)">
-              <button class="input-eye" onclick="togglePwd('new-pw',this)" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="input-eye" onclick="togglePwd('new-pw',this)" aria-label="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
             <ul class="policy-list" id="policyList2">
               <li class="policy-item" id="p2-len"><div class="pi"></div> Min 8 characters</li>
@@ -557,7 +553,7 @@ tbody tr:last-child{border-bottom:none}
             <label>Confirm New Password</label>
             <div class="input-wrap">
               <input type="password" id="new-pw2" placeholder="Repeat password">
-              <button class="input-eye" onclick="togglePwd('new-pw2',this)" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="input-eye" onclick="togglePwd('new-pw2',this)" aria-label="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
           <div class="btn-row">
@@ -580,14 +576,6 @@ tbody tr:last-child{border-bottom:none}
 const API = 'http://localhost:3000/api';
 let state = { challengeId: null, accessToken: null, session: null, totpSetup: null };
 
-// ── Restore theme preference ─────────────────────────────────
-(function initTheme(){
-  const saved = localStorage.getItem('ims-theme');
-  if(saved && saved !== document.documentElement.getAttribute('data-theme')){
-    document.documentElement.setAttribute('data-theme', saved);
-  }
-})();
-
 // ── Utilities ───────────────────────────────────────────────
 function $(id){ return document.getElementById(id); }
 function showEl(...ids){ ids.forEach(id => $(id).classList.remove('hidden')); }
@@ -606,46 +594,46 @@ function toast(msg, type='ok'){
   $('toastContainer').appendChild(t);
   setTimeout(()=>t.remove(), 4000);
 }
-const EYE_OPEN_SVG=`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
-const EYE_OFF_SVG=`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
-function togglePwd(id, btn){ const i=$(id); i.type=i.type==='password'?'text':'password'; btn.innerHTML=i.type==='password'?EYE_OPEN_SVG:EYE_OFF_SVG; }
+const EYE_OPEN=`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EYE_OFF=`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+const MOON=`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+const SUN=`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+function togglePwd(id, btn){ const i=$(id); i.type=i.type==='password'?'text':'password'; btn.innerHTML=i.type==='password'?EYE_OPEN:EYE_OFF; }
 function toggleSidebar(){ $('sidebar').classList.toggle('collapsed'); }
-const MOON_SVG=`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-const SUN_SVG=`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
 function toggleTheme(){
   const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
   document.documentElement.setAttribute('data-theme',t);
   localStorage.setItem('ims-theme',t);
-  const icon=t==='dark'?MOON_SVG:SUN_SVG;
+  const icon=t==='dark'?MOON:SUN;
   $('themeToggle').innerHTML=icon;
-  $('themeIcon2').innerHTML=t==='dark'?MOON_SVG:SUN_SVG;
+  $('themeIcon2').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t==='dark'?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>':'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'}</svg>`;
 }
 $('themeToggle').addEventListener('click',toggleTheme);
 
-// Init icon states to match current theme
-(function initIcons(){
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const icon = isDark ? MOON_SVG : SUN_SVG;
-  $('themeToggle').innerHTML = icon;
-  // themeIcon2 is inside the sidebar which may not be visible yet, set when sidebar loads
-  const ti2 = $('themeIcon2');
-  if(ti2) ti2.innerHTML = icon;
+// ── Init icons & theme on load ───────────────────────────────
+(function initUI(){
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const savedTheme=localStorage.getItem('ims-theme');
+  if(savedTheme && savedTheme!==document.documentElement.getAttribute('data-theme')){
+    document.documentElement.setAttribute('data-theme',savedTheme);
+  }
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  $('themeToggle').innerHTML=dark?MOON:SUN;
+  $('themeIcon2').innerHTML=dark
+    ?`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`
+    :`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
 })();
 
-// ── Restore session on page load ─────────────────────────────
+// ── Restore JWT session on page load ─────────────────────────
 (function restoreSession(){
-  try {
-    const raw = localStorage.getItem('ims-session');
+  try{
+    const raw=localStorage.getItem('ims-session');
     if(!raw) return;
-    const session = JSON.parse(raw);
-    if(!session || !session.access_token || !session.expires_at) return;
-    // Check if session is still valid (not expired)
-    if(new Date(session.expires_at) <= new Date()){
-      localStorage.removeItem('ims-session');
-      return;
-    }
+    const session=JSON.parse(raw);
+    if(!session||!session.access_token||!session.expires_at) return;
+    if(new Date(session.expires_at)<=new Date()){ localStorage.removeItem('ims-session'); return; }
     goDashboard(session);
-  } catch(e){ localStorage.removeItem('ims-session'); }
+  }catch(e){ localStorage.removeItem('ims-session'); }
 })();
 
 // ── Auth flow helpers ────────────────────────────────────────
@@ -659,8 +647,7 @@ function showAuthStep(stepId){
 function goDashboard(session){
   state.session=session;
   state.accessToken=session.access_token;
-  // Persist session so user stays logged in after refresh
-  localStorage.setItem('ims-session', JSON.stringify(session));
+  localStorage.setItem('ims-session',JSON.stringify(session));
   hideEl('authWrapper','themeToggle');
   showEl('dashWrapper');
   $('sidebarUsername').textContent=session.username;
@@ -694,22 +681,14 @@ async function doLogin(){
   const {ok,data}=await apiCall('POST','/auth/login',{username,password});
   setLoading('btn-login','spin-login',false);
   if(!ok){
-    let msg;
-    if(data.code==='ACCOUNT_LOCKED'){
-      msg = data.error || 'Account locked due to too many failed attempts.';
-    } else if(data.code==='INVALID_CREDENTIALS'){
-      // Show the server message which includes attempts remaining e.g.
-      // "Invalid username or password. 4 attempt(s) remaining."
-      msg = data.error || 'Invalid username or password.';
-    } else {
-      msg = data.error || 'Invalid username or password.';
-    }
+    // Use server message directly — it includes attempts remaining e.g.
+    // "Invalid username or password. 3 attempt(s) remaining."
+    const msg = data.error || 'Invalid username or password.';
     showErr('err-password', msg);
     $('inp-password').classList.add('invalid');
     $('inp-password').addEventListener('input', ()=>$('inp-password').classList.remove('invalid'), {once:true});
     return;
   }
-  $('inp-password').classList.remove('invalid');
   if(data.status==='session_created'){ goDashboard(data.session); return; }
   if(data.status==='password_change_required'){ state.challengeId=data.challenge_id; showAuthStep('stepChangePassword'); return; }
   if(data.status==='mfa_required'){ state.challengeId=data.challenge_id; buildOtpInputs(); showAuthStep('stepEmailOtp'); return; }
