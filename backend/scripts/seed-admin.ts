@@ -18,14 +18,14 @@ dotenv.config();
 // ─── Seed values — change before running ────────────────────────────────────
 const SEED = {
   // Identity fields (must match your identities table columns)
-  identity_id:    'ADM-2024-00001',
+  identity_id:    'ADM202600001',
   first_name:     'Super',
   last_name:      'Admin',
   date_of_birth:  '1990-01-01',
   place_of_birth: 'batna',
   gender: 'male',
   phone_number: '0231231234',
-  personal_email: 'mohaned.bouabdallah@gmail.com',
+  personal_email: process.env.ADMIN_SEED_EMAIL ?? 'admin@gmail.com',
   identity_type:  'staff',
   sub_category:   'it_admin',
   nationality:    'DZ',
@@ -58,23 +58,26 @@ async function seed() {
     // ── 1. Insert identity (skip if already exists) ──────────────────────────
     await client.query(`
       INSERT INTO identities (
-        identity_id, first_name, last_name, date_of_birth, place_of_birth, gender, phone_number,
-        personal_email, identity_type, sub_category, nationality, status
+        identity_id, first_name, last_name, date_of_birth, place_of_birth,
+        gender, phone_number, personal_email, identity_type, sub_category,
+        nationality, status
       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-      ON CONFLICT (identity_id) DO NOTHING
+      ON CONFLICT (identity_id) DO UPDATE SET
+        first_name     = EXCLUDED.first_name,
+        last_name      = EXCLUDED.last_name,
+        date_of_birth  = EXCLUDED.date_of_birth,
+        place_of_birth = EXCLUDED.place_of_birth,
+        gender         = EXCLUDED.gender,
+        phone_number   = EXCLUDED.phone_number,
+        personal_email = EXCLUDED.personal_email,
+        identity_type  = EXCLUDED.identity_type,
+        sub_category   = EXCLUDED.sub_category,
+        nationality    = EXCLUDED.nationality,
+        status         = EXCLUDED.status
     `, [
-      SEED.identity_id,
-      SEED.first_name,
-      SEED.last_name,
-      SEED.date_of_birth,
-      SEED.place_of_birth,
-      SEED.gender,
-      SEED.phone_number,
-      SEED.personal_email,
-      SEED.identity_type,
-      SEED.sub_category,
-      SEED.nationality,
-      SEED.status,
+      SEED.identity_id, SEED.first_name, SEED.last_name, SEED.date_of_birth,
+      SEED.place_of_birth, SEED.gender, SEED.phone_number, SEED.personal_email,
+      SEED.identity_type, SEED.sub_category, SEED.nationality, SEED.status,
     ]);
 
     // ── 2. Insert auth account ────────────────────────────────────────────────
@@ -108,12 +111,7 @@ async function seed() {
     console.log(`  auth_level  : ${SEED.auth_level}`);
     console.log(`  email       : ${SEED.personal_email}`);
     console.log('─'.repeat(40));
-    console.log('\nNext step — get a token:\n');
-    console.log(`  POST http://localhost:3000/api/auth/login`);
-    console.log(`  Body: { "username": "${SEED.username}", "password": "${SEED.password}" }\n`);
-    console.log('⚠️  L4 login requires email OTP + TOTP + security question.');
-    console.log(`   OTP will be sent to: ${SEED.personal_email}`);
-    console.log('   For local dev, check your Ethereal inbox.\n');
+
 
   } catch (err: any) {
     await client.query('ROLLBACK');

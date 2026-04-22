@@ -299,4 +299,36 @@ export class AuthController {
       this.handleError(err, res, next);
     }
   };
+
+  // ADMIN: Get all auth accounts
+  adminListAccounts = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const limit  = Math.min(parseInt(req.query.limit  as string) || 50, 200);
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const result = await this.authService.adminListAccounts(limit, offset);
+      res.status(200).json(result);
+    } catch (err) {
+      this.handleError(err, res, next);
+    }
+  };
+
+  // ADMIN: Delete auth account
+  adminDeleteAccount = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const identity_id = String(req.params.identity_id);
+    
+      // Prevent self-deletion
+      if (req.auth?.sub === identity_id) {
+        res.status(400).json({ error: 'You cannot delete your own account.', code: 'FORBIDDEN' });
+        return;
+      }
+    
+      await this.authService.adminDeleteAccount(identity_id, req.auth?.sub ?? 'system');
+      res.status(200).json({ message: 'Account deleted successfully.' });
+    } catch (err) {
+      this.handleError(err, res, next);
+    }
+  };
+
 }

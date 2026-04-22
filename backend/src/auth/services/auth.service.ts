@@ -540,6 +540,35 @@ export class AuthService {
     return this.auditService.getAccountAuditLog(identity_id, limit, offset);
   }
 
+  async adminListAccounts(limit: number, offset: number) {
+    const [accounts, total] = await Promise.all([
+      this.repo.getAllAccounts(limit, offset),
+      this.repo.countAllAccounts(),
+    ]);
+    return { accounts, total, limit, offset };
+  }
+
+  async adminDeleteAccount(
+  target_identity_id: string,
+  admin_id: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(target_identity_id);
+    
+    // Revoke all sessions first so any live tokens stop working immediately
+    await this.sessionService.revokeAllSessions(target_identity_id);
+    
+    // Write audit log BEFORE deleting — after deletion identity_id becomes NULL
+    await this.auditService.log({
+      identity_id:   target_identity_id,
+      username:      account.username,
+      event_type:    'account_provisioned',       // closest existing type
+      event_detail:  { action: 'account_deleted', deleted_by: admin_id },
+      success:       true,
+    });
+  
+    await this.repo.deleteAccount(target_identity_id);
+  }
+
 // ==========================================================================
 // PRIVATE HELPERS
 // ==========================================================================

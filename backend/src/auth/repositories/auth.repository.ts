@@ -135,6 +135,41 @@ export class AuthRepository {
     );
   }
 
+  async getAllAccounts(limit: number, offset: number): Promise<AuthAccountRow[]> {
+    const { rows } = await this.pool.query<AuthAccountRow>(
+      `SELECT
+        a.*,
+        i.first_name,
+        i.last_name,
+        i.personal_email,
+        i.identity_type,
+        i.sub_category
+      FROM auth_accounts a
+      JOIN identities    i USING (identity_id)
+      ORDER BY a.created_at DESC
+      LIMIT $1 OFFSET $2`,
+      [limit, offset],
+    );
+    return rows;
+  }
+
+  async countAllAccounts(): Promise<number> {
+    const { rows } = await this.pool.query(
+      `SELECT COUNT(*)::int AS total FROM auth_accounts`,
+    );
+    return rows[0].total;
+  }
+
+  async deleteAccount(identity_id: string): Promise<void> {
+    // Cascades to: auth_passwords, auth_challenges, auth_email_otp,
+    //              auth_totp, auth_security_questions, auth_sessions
+    // audit_log rows are kept (ON DELETE SET NULL)
+    await this.pool.query(
+      `DELETE FROM auth_accounts WHERE identity_id = $1`,
+      [identity_id],
+    );
+  }
+  
 // ------------------------------------------------------------------------------------
 // PASSWORDS table
 // ------------------------------------------------------------------------------------

@@ -141,6 +141,8 @@ export function createAuthRouter(pool: Pool, emailSender: EmailSender): Router {
     router.patch('/admin/accounts/:identity_id/auth-level',  auth,  adminOnly,  ctrl.adminChangeAuthLevel);
     router.post('/admin/accounts/:identity_id/reset-password',  auth,  adminOnly,  ctrl.adminResetPassword);
     router.get('/admin/accounts/:identity_id/audit-log',  auth,  adminOnly,  ctrl.adminGetAuditLog);
+    router.get('/admin/accounts', auth, adminOnly, ctrl.adminListAccounts);
+    router.delete('/admin/accounts/:identity_id', auth, adminOnly, ctrl.adminDeleteAccount);
 
 
     return router;
