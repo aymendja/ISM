@@ -32,7 +32,7 @@ const SEED = {
   status:         'active',
 
   // Auth fields
-  username:       'it.admin',
+  username:       process.env.ADMIN_SEED_USERNAME ?? 'it.admin',
   password:       process.env.ADMIN_SEED_PASSWORD ?? 'Admin@Seed1234!',
   auth_level:     'L4' as const,
 };

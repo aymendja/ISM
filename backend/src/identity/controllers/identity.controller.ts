@@ -53,7 +53,7 @@ export class IdentityController {
     }
 
     const result = await this.service.search(query);
-    console.log(`🔍 query search by `, query);
+    //console.log(`🔍 query search by `, query);
     res.json({ success: true, ...result });
   }
 
