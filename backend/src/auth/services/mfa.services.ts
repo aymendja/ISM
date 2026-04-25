@@ -102,8 +102,11 @@ export class MFAService {
   ): Promise<void> {
     for (let i=0; i < hashedCodes.length; i++ ){
       const hashed = hashedCodes[i];
+      // console.log("INPUT:", code);
+      // console.log("UPPER:", code.toUpperCase());
+      // console.log("HASHED:", hashed);
       if (!hashed) continue;
-      const match = await bcrypt.compare(code.toUpperCase(), hashed);
+      const match = await bcrypt.compare(code.toLowerCase(), hashed);
       if (match) { await this.repo.consumeTOTPBackupCode(identity_id, i); return; }
     }
     throw new AuthError('invalid backup code', 'INVALID_TOTP', 400);
