@@ -57,6 +57,7 @@ input,select,textarea{font-family:var(--sans)}
 .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
 label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.07em;text-transform:uppercase;display:flex;align-items:center;gap:4px}
 input[type=text],input[type=password],input[type=email],input[type=number],input[type=date],select,textarea{background:var(--input-bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:9px 12px;font-size:13.5px;outline:none;width:100%;transition:border-color var(--transition),box-shadow var(--transition),background var(--transition);-webkit-appearance:none;appearance:none}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px var(--input-bg) inset!important;-webkit-text-fill-color:var(--text)!important;caret-color:var(--text)}
 input::placeholder{color:var(--text3);font-size:13px}
 input:hover,select:hover{border-color:var(--border2)}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);background:var(--bg2)}
@@ -272,12 +273,12 @@ tbody tr:last-child{border-bottom:none}
       <div class="error-box" id="err-password"></div>
       <div class="form-group">
         <label>Username</label>
-        <input type="text" id="inp-username" placeholder="admin.username" autocomplete="username">
+        <input type="text" id="inp-username" placeholder="admin.username" autocomplete="off" autocomplete="username">
       </div>
       <div class="form-group">
         <label>Password</label>
         <div class="input-wrap">
-          <input type="password" id="inp-password" placeholder="••••••••" autocomplete="current-password">
+          <input type="password" id="inp-password" placeholder="••••••••" autocomplete="off" autocomplete="current-password">
           <button class="input-eye" onclick="togglePwd('inp-password',this)" title="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-show"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-hide hidden"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
         </div>
       </div>
@@ -314,7 +315,7 @@ tbody tr:last-child{border-bottom:none}
       <div class="error-box" id="err-totp"></div>
       <div class="form-group">
         <label>TOTP Code or Backup Code</label>
-        <input type="text" id="inp-totp" placeholder="000000" maxlength="8" style="font-family:var(--mono);letter-spacing:.2em;font-size:18px;text-align:center">
+        <input type="text" id="inp-totp" placeholder="000000" autocomplete="off" maxlength="8" style="font-family:var(--mono);letter-spacing:.2em;font-size:18px;text-align:center">
       </div>
       <button class="btn btn-primary btn-full" id="btn-totp" onclick="doTotp()">
         <span class="spinner hidden" id="spin-totp"></span><span>Verify</span>
@@ -339,7 +340,7 @@ tbody tr:last-child{border-bottom:none}
       <div class="error-box" id="err-totp-setup"></div>
       <div class="form-group">
         <label>Confirm — Enter Code from App</label>
-        <input type="text" id="inp-totp-confirm" placeholder="000000" maxlength="6" style="font-family:var(--mono);letter-spacing:.2em;font-size:18px;text-align:center">
+        <input type="text" id="inp-totp-confirm" placeholder="000000" autocomplete="off" maxlength="6" style="font-family:var(--mono);letter-spacing:.2em;font-size:18px;text-align:center">
       </div>
       <button class="btn btn-primary btn-full" onclick="doTotpConfirm()">
         <span class="spinner hidden" id="spin-totp-setup"></span><span>Confirm &amp; Continue</span>
@@ -361,7 +362,7 @@ tbody tr:last-child{border-bottom:none}
       </div>
       <div class="form-group">
         <label>Your Answer</label>
-        <input type="text" id="inp-secq" placeholder="Case-insensitive">
+        <input type="text" id="inp-secq" placeholder="Case-insensitive" autocomplete="off">
       </div>
       <button class="btn btn-primary btn-full" id="btn-secq" onclick="doSecQ()">
         <span class="spinner hidden" id="spin-secq"></span><span>Complete Sign In</span>
@@ -389,7 +390,7 @@ tbody tr:last-child{border-bottom:none}
       </div>
       <div class="form-group">
         <label>Answer</label>
-        <input type="text" id="inp-secq-setup" placeholder="Minimum 3 characters" onkeydown="if(event.key==='Enter')doSecQSetup()">
+        <input type="text" id="inp-secq-setup" placeholder="Minimum 3 characters" autocomplete="off" onkeydown="if(event.key==='Enter')doSecQSetup()">
       </div>
       <button class="btn btn-primary btn-full" onclick="doSecQSetup()">
         <span class="spinner hidden" id="spin-secq-setup"></span><span>Save &amp; Sign In</span>
@@ -404,7 +405,7 @@ tbody tr:last-child{border-bottom:none}
       <div class="form-group">
         <label>New Password</label>
         <div class="input-wrap">
-          <input type="password" id="inp-newpw" placeholder="Choose a strong password">
+          <input type="password" id="inp-newpw" placeholder="Choose a strong password" autocomplete="new-password">
           <button class="input-eye" onclick="togglePwd('inp-newpw',this)" title="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-show"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-hide hidden"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
         </div>
       </div>
@@ -579,16 +580,16 @@ tbody tr:last-child{border-bottom:none}
           <div class="success-box" id="ok-provision"></div>
           <div class="form-group">
             <label>Identity ID <span style="color:var(--danger)">*</span></label>
-            <input type="text" id="prov-identity" placeholder="e.g. STU-2024-00042">
+            <input type="text" id="prov-identity" placeholder="e.g. STU-2024-00042" autocomplete="off">
           </div>
           <div class="form-group">
             <label>Username <span style="color:var(--danger)">*</span></label>
-            <input type="text" id="prov-username" placeholder="min 3 characters, must be unique">
+            <input type="text" id="prov-username" placeholder="min 3 characters, must be unique" autocomplete="off">
           </div>
           <div class="form-group">
             <label>Temporary Password <span style="color:var(--danger)">*</span></label>
             <div class="input-wrap">
-              <input type="password" id="prov-password" placeholder="Must pass password policy">
+              <input type="password" id="prov-password" placeholder="Must pass password policy" autocomplete="new-password">
               <button class="input-eye" onclick="togglePwd('prov-password',this)" title="Show/hide password"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-show"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-hide hidden"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
             </div>
           </div>
@@ -626,7 +627,7 @@ tbody tr:last-child{border-bottom:none}
           <div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:flex-end">
             <div class="form-group" style="margin:0">
               <label>Identity ID</label>
-              <input type="text" id="audit-identity" placeholder="e.g. STU-2024-00042" onkeydown="if(event.key==='Enter')searchAuditLog()">
+              <input type="text" id="audit-identity" placeholder="e.g. STU-2024-00042" autocomplete="off" onkeydown="if(event.key==='Enter')searchAuditLog()">
             </div>
             <div class="form-group" style="margin:0;min-width:100px">
               <label>Limit</label>
@@ -715,6 +716,12 @@ $('themeToggle').addEventListener('click',toggleTheme);
   const savedTheme = localStorage.getItem('uims_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
   setThemeIcons(savedTheme === 'dark');
+
+  // Clear all input fields so browser-restored values never persist on reload
+  document.querySelectorAll('input, textarea').forEach(el => {
+    if(el.type !== 'submit' && el.type !== 'button') el.value = '';
+  });
+  document.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; });
 
   // Restore session (JWT persistence)
   const saved = loadSavedSession();
@@ -1050,6 +1057,9 @@ function loadUserDetail(identityId){
       ${u.is_locked?`<button class="btn btn-secondary btn-sm" onclick="openUnlockModal('${escHtml(u.identity_id)}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>Unlock Account</button>`:''}
       <button class="btn btn-secondary btn-sm" onclick="openUpgradeLevelModal('${escHtml(u.identity_id)}','${escHtml(u.auth_level||'')}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>Upgrade Auth Level</button>
       <button class="btn btn-secondary btn-sm" onclick="openResetPwModal('${escHtml(u.identity_id)}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Reset Password</button>
+      <button class="btn btn-secondary btn-sm" onclick="openResetTotpModal('${escHtml(u.identity_id)}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Reset TOTP</button>
+      <button class="btn btn-secondary btn-sm" onclick="openResetSecQModal('${escHtml(u.identity_id)}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Reset Sec. Question</button>
+      <button class="btn btn-secondary btn-sm" onclick="openUpdateEmailModal('${escHtml(u.identity_id)}','${escHtml(u.personal_email||'')}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Update Email</button>
       <button class="btn btn-secondary btn-sm" onclick="openAuditForUser('${escHtml(u.identity_id)}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Audit Log</button>
     </div>
     <div class="danger-zone">
@@ -1199,6 +1209,110 @@ async function doResetPw(identityId){
   $('spin-modal').classList.add('hidden');
   if(!ok){ showErr('err-modal',data.error||'Could not reset password.'); return; }
   toast('Password reset. User must change on next login.'); closeModal();
+}
+
+// ── Reset TOTP ─────────────────────────────────────────────────
+function openResetTotpModal(identityId){
+  openModal(
+    'Reset Authenticator App',
+    `Reset the TOTP configuration for ${identityId}. Use this when the user has lost access to their phone or authenticator app.`,
+    `<div class="info-box" style="margin-bottom:16px">
+      The user's current TOTP secret and all backup codes will be invalidated. On their next login they will be guided through the TOTP setup flow again.
+    </div>
+    <div class="error-box" id="err-modal"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="doResetTotp('${escHtml(identityId)}')">
+        <span class="spinner hidden" id="spin-modal"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        Reset TOTP
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`
+  );
+}
+async function doResetTotp(identityId){
+  hideErr('err-modal');
+  $('spin-modal').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST',`/auth/admin/accounts/${identityId}/reset-totp`,null,state.accessToken);
+  $('spin-modal').classList.add('hidden');
+  if(!ok){ showErr('err-modal',data.error||'Could not reset TOTP.'); return; }
+  toast(`TOTP reset for ${identityId}. User will re-configure on next login.`);
+  closeModal();
+  if(currentDetailId===identityId) loadUserDetail(identityId);
+}
+
+// ── Reset Security Question ────────────────────────────────────
+function openResetSecQModal(identityId){
+  openModal(
+    'Reset Security Question',
+    `Reset the security question for ${identityId}. Use this when the user has forgotten their answer.`,
+    `<div class="info-box" style="margin-bottom:16px">
+      The user's current security question and answer will be cleared. On their next login they will be prompted to configure a new one.
+    </div>
+    <div class="error-box" id="err-modal"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="doResetSecQ('${escHtml(identityId)}')">
+        <span class="spinner hidden" id="spin-modal"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Reset Security Question
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`
+  );
+}
+async function doResetSecQ(identityId){
+  hideErr('err-modal');
+  $('spin-modal').classList.remove('hidden');
+  const {ok,data}=await apiCall('POST',`/auth/admin/accounts/${identityId}/reset-security-question`,null,state.accessToken);
+  $('spin-modal').classList.add('hidden');
+  if(!ok){ showErr('err-modal',data.error||'Could not reset security question.'); return; }
+  toast(`Security question reset for ${identityId}. User will set a new one on next login.`);
+  closeModal();
+  if(currentDetailId===identityId) loadUserDetail(identityId);
+}
+
+// ── Update Email ───────────────────────────────────────────────
+function openUpdateEmailModal(identityId, currentEmail){
+  openModal(
+    'Update Email Address',
+    `Update the registered email for ${identityId}. This email is used for OTP delivery and account recovery.`,
+    `<div class="warn-box" style="margin-bottom:16px">
+      All active sessions will remain valid, but future OTP codes will be sent to the new address. Verify the new address before saving.
+    </div>
+    <div class="form-group">
+      <label>Current Email</label>
+      <div style="font-family:var(--mono);font-size:12.5px;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2)">${escHtml(currentEmail||'— not set —')}</div>
+    </div>
+    <div class="form-group">
+      <label>New Email Address <span style="color:var(--danger)">*</span></label>
+      <input type="email" id="modal-new-email" placeholder="new@university.dz" autocomplete="off">
+    </div>
+    <div class="error-box" id="err-modal"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="doUpdateEmail('${escHtml(identityId)}')">
+        <span class="spinner hidden" id="spin-modal"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Update Email
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`
+  );
+}
+async function doUpdateEmail(identityId){
+  hideErr('err-modal');
+  const newEmail=($('modal-new-email')?.value||'').trim();
+  if(!newEmail){ showErr('err-modal','Enter a new email address.'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)){ showErr('err-modal','Enter a valid email address.'); return; }
+  $('spin-modal').classList.remove('hidden');
+  const {ok,data}=await apiCall('PATCH',`/auth/admin/accounts/${identityId}/email`,{new_email:newEmail},state.accessToken);
+  $('spin-modal').classList.add('hidden');
+  if(!ok){ showErr('err-modal',data.error||'Could not update email.'); return; }
+  toast(`Email updated for ${identityId}.`);
+  closeModal();
+  // Update the cached account record so the detail panel reflects the new email immediately
+  const acc=usersState.allAccounts.find(a=>a.identity_id===identityId);
+  if(acc) acc.personal_email=newEmail;
+  if(currentDetailId===identityId) loadUserDetail(identityId);
 }
 // ── Provision ─────────────────────────────────────────────────
 async function doProvision(){
