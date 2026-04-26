@@ -569,6 +569,72 @@ export class AuthService {
     await this.repo.deleteAccount(target_identity_id);
   }
 
+  // Admin clears TOTP — user will be prompted to set it up again on next login 
+  async adminResetTOTP(
+    target_identity_id: string,
+    admin_id: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(target_identity_id);
+
+    await this.repo.clearTOTP(target_identity_id);
+
+    // Revoke all sessions — next login will go through fresh TOTP setup
+    await this.sessionService.revokeAllSessions(target_identity_id);
+
+    await this.auditService.log({
+      identity_id:  target_identity_id,
+      username:     account.username,
+      event_type:   'mfa_totp_setup',
+      event_detail: { action: 'totp_reset_by_admin', reset_by: admin_id },
+      success:      true,
+    });
+  }
+
+  // Admin clears security question — user will be prompted to set one on next login 
+  async adminResetSecurityQuestion(
+    target_identity_id: string,
+    admin_id: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(target_identity_id);
+
+    await this.repo.clearSecurityQuestion(target_identity_id);
+
+    await this.sessionService.revokeAllSessions(target_identity_id);
+
+    await this.auditService.log({
+      identity_id:  target_identity_id,
+      username:     account.username,
+      event_type:   'mfa_security_question_set',
+      event_detail: { action: 'security_question_reset_by_admin', reset_by: admin_id },
+      success:      true,
+    });
+  }
+
+  // Admin updates the email address OTPs are sent to 
+  async adminUpdateEmail(
+    target_identity_id: string,
+    new_email: string,
+    admin_id: string,
+  ): Promise<void> {
+    const account = await this.getAccountOrThrow(target_identity_id);
+
+    // Basic email format check
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(new_email)) {
+      throw new AuthError('Invalid email address.', 'INVALID_CREDENTIALS', 400);
+    }
+
+    await this.repo.updateIdentityEmail(target_identity_id, new_email.trim().toLowerCase());
+
+    await this.auditService.log({
+      identity_id:  target_identity_id,
+      username:     account.username,
+      event_type:   'account_provisioned',
+      event_detail: { action: 'email_updated_by_admin', updated_by: admin_id },
+      success:      true,
+    });
+  }
+
 // ==========================================================================
 // PRIVATE HELPERS
 // ==========================================================================
@@ -630,3 +696,6 @@ export class AuthService {
     return { status: 'session_created', session };
   }
 }
+
+
+

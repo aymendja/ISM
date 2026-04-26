@@ -143,7 +143,9 @@ export function createAuthRouter(pool: Pool, emailSender: EmailSender): Router {
     router.get('/admin/accounts/:identity_id/audit-log',  auth,  adminOnly,  ctrl.adminGetAuditLog);
     router.get('/admin/accounts', auth, adminOnly, ctrl.adminListAccounts);
     router.delete('/admin/accounts/:identity_id', auth, adminOnly, ctrl.adminDeleteAccount);
-
+    router.post( '/admin/accounts/:identity_id/reset-totp', auth, adminOnly, ctrl.adminResetTOTP);
+    router.post('/admin/accounts/:identity_id/reset-security-question', auth, adminOnly, ctrl.adminResetSecurityQuestion);
+  router.patch('/admin/accounts/:identity_id/email', auth, adminOnly, ctrl.adminUpdateEmail );
 
     return router;
 }

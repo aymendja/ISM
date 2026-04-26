@@ -384,6 +384,13 @@ export class AuthRepository {
       [identity_id, code_index + 1], // PostgreSQL arrays are 1-indexed
     );
   }
+
+  async clearTOTP(identity_id: string): Promise<void> {
+    await this.pool.query(
+      `DELETE FROM auth_totp WHERE identity_id = $1`,
+      [identity_id],
+    );
+  }
   
 // ------------------------------------------------------------------------------------
 // SECURITY QUESTIONS table
@@ -431,6 +438,14 @@ export class AuthRepository {
     return result.rows[0] ?? null;
   }
 
+  async clearSecurityQuestion(identity_id: string): Promise<void> {
+    await this.pool.query(
+      `UPDATE auth_security_questions
+        SET is_active = FALSE
+        WHERE identity_id = $1`,
+      [identity_id],
+    );
+  }
 // ------------------------------------------------------------------------------------
 // SESSIONS table
 // ------------------------------------------------------------------------------------
@@ -556,4 +571,14 @@ export class AuthRepository {
     );
     return result.rows[0] ?? null;
   }
+
+  async updateIdentityEmail(identity_id: string, new_email: string): Promise<void> {
+    await this.pool.query(
+      `UPDATE identities
+        SET personal_email = $2
+        WHERE identity_id  = $1`,
+      [identity_id, new_email],
+    );
+  }
 }
+

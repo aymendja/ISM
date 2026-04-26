@@ -331,4 +331,46 @@ export class AuthController {
     }
   };
 
+  //  Admin reset MFA steps 
+  adminResetTOTP = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const identity_id = String(req.params.identity_id);
+      await this.authService.adminResetTOTP(identity_id, req.auth?.sub ?? 'system');
+      res.status(200).json({
+        message: 'TOTP cleared. User will be prompted to set up a new authenticator on next login.',
+      });
+    } catch (err) {
+      this.handleError(err, res, next);
+    }
+  };
+
+  adminResetSecurityQuestion = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const identity_id = String(req.params.identity_id);
+      await this.authService.adminResetSecurityQuestion(identity_id, req.auth?.sub ?? 'system');
+      res.status(200).json({
+        message: 'Security question cleared. User will be prompted to set a new one on next login.',
+      });
+    } catch (err) {
+      this.handleError(err, res, next);
+    }
+  };
+
+  adminUpdateEmail = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const identity_id = String(req.params.identity_id);
+      const { new_email } = req.body;
+
+      if (!new_email) {
+        res.status(400).json({ error: 'new_email is required.', code: 'INVALID_CREDENTIALS' });
+        return;
+      }
+
+      await this.authService.adminUpdateEmail(identity_id, new_email, req.auth?.sub ?? 'system');
+      res.status(200).json({ message: 'Email updated successfully. OTPs will be sent to the new address.' });
+    } catch (err) {
+      this.handleError(err, res, next);
+    }
+  };
+
 }
