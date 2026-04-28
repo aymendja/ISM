@@ -10,12 +10,19 @@ import {
   SearchQuery,
   FullIdentity,
   Identity,
+  UpgradeIdentityBody,
 } from '../types/identity.types';
-import { validateCreate, validateUpdate, validateStatusChange } from '../validators/identity.validator';
+import {
+  validateCreate,
+  validateUpdate,
+  validateStatusChange,
+  validateUpgradeEligibility,
+  validateUpgradeBody,
+} from '../validators/identity.validator';
 import * as repo from '../repositories/identity.repository';
 
 export class IdentityService {
-  constructor(private pool: Pool) {}
+  constructor(private pool: Pool) { }
 
   // Create  ====================================
   async create(body: CreateIdentityBody) {
@@ -44,7 +51,56 @@ export class IdentityService {
       await client.query('ROLLBACK');
 
       const msg = err instanceof Error ? err.message : 'Database error';
-      return { success: false as const, errors: [msg]};
+      return { success: false as const, errors: [msg] };
+    } finally {
+      client.release();
+    }
+  }
+
+  // Upgrade (new identity + supersede source) ====================================
+  async upgrade(sourceIdentityId: string, body: UpgradeIdentityBody) {
+    const source = await repo.getIdentityById(this.pool, sourceIdentityId);
+    if (!source) {
+      return { success: false as const, code: 'NOT_FOUND' as const, errors: ['Identity not found'] };
+    }
+
+    const eligErrors = validateUpgradeEligibility(source, body.new_type);
+    if (eligErrors.length) {
+      return { success: false as const, code: 'BAD_REQUEST' as const, errors: eligErrors };
+    }
+
+    const payloadErrors = validateUpgradeBody(body);
+    if (payloadErrors.length) {
+      return { success: false as const, code: 'BAD_REQUEST' as const, errors: payloadErrors };
+    }
+
+    const createBody: CreateIdentityBody = {
+      identity_type: body.new_type,
+      sub_category: body.new_sub_category,
+      first_name: body.first_name,
+      last_name: body.last_name,
+      date_of_birth: body.date_of_birth,
+      place_of_birth: body.place_of_birth,
+      nationality: body.nationality,
+      gender: body.gender,
+      personal_email: body.personal_email,
+      phone_number: body.phone_number,
+      detail: body.detail,
+    };
+
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { oldProfile, newProfile } = await repo.upgradeIdentity(client, sourceIdentityId, createBody);
+      await client.query('COMMIT');
+      return {
+        success: true as const,
+        data: { old_identity: oldProfile, new_identity: newProfile },
+      };
+    } catch (err: unknown) {
+      await client.query('ROLLBACK');
+      const msg = err instanceof Error ? err.message : 'Database error';
+      return { success: false as const, code: 'BAD_REQUEST' as const, errors: [msg] };
     } finally {
       client.release();
     }
@@ -59,7 +115,7 @@ export class IdentityService {
   // serachquery param
   async search(query: SearchQuery) {
     const { rows, total } = await repo.searchIdentities(this.pool, query);
-    const page  = query.page  ?? 1;
+    const page = query.page ?? 1;
     const limit = Math.min(query.limit ?? 20, 100);
     return {
       data: rows,
@@ -156,6 +212,6 @@ export class IdentityService {
 // Helper 
 // Removes keys whose value is null from a flat object.
 // Keeps the API response clean — a faculty profile won't include student fields.
-function stripNulls(obj: Identity | FullIdentity ): Record<string, unknown> {
+function stripNulls(obj: Identity | FullIdentity): Record<string, unknown> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== null));
 }

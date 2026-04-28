@@ -127,12 +127,14 @@ CREATE TABLE identities (
   personal_email  VARCHAR(255)    NOT NULL,
   phone_number    VARCHAR(20)     NOT NULL,
 
+  -- Set on the new row when created via role upgrade (references previous identity_id)
+  upgraded_from_id VARCHAR(15)    REFERENCES identities (identity_id),
+
   -- Audit 
   created_at      TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
   updated_at      TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
 
   CONSTRAINT    uq_identities_code      UNIQUE (identity_id),
-  CONSTRAINT    uq_identitites_email    UNIQUE (personal_email),
   CONSTRAINT    chk_first_name_min_len  CHECK (char_length(trim(first_name))  >= 2),
   CONSTRAINT    chk_last_name_min_len   CHECK (char_length(trim(last_name))  >= 2),
   CONSTRAINT    chk_dob_not_future      CHECK (date_of_birth < CURRENT_DATE),
@@ -148,6 +150,12 @@ CREATE INDEX idx_identities_created_at ON identities (created_at);
 CREATE INDEX idx_identities_status     ON identities (status);
 -- Duplicate detection: same name + same DOB
 CREATE INDEX idx_identities_dup_check  ON identities (first_name, last_name, date_of_birth);
+CREATE INDEX idx_identities_upgraded_from ON identities (upgraded_from_id) WHERE upgraded_from_id IS NOT NULL;
+
+-- Email unique only for identities still in an active lifecycle (inactive/archived may share address with replacement)
+CREATE UNIQUE INDEX uq_identities_email_active
+  ON identities (personal_email)
+  WHERE status NOT IN ('inactive', 'archived');
 
 
 -- =============================================================================
@@ -346,6 +354,7 @@ AS $$
 BEGIN
     RETURN CASE
         WHEN p_old = 'pending'   AND p_new = 'active'     THEN TRUE   -- verified
+        WHEN p_old = 'pending'   AND p_new = 'inactive'   THEN TRUE   -- role upgrade
         WHEN p_old = 'active'    AND p_new = 'suspended'  THEN TRUE   -- admin decision
         WHEN p_old = 'suspended' AND p_new = 'active'     THEN TRUE   -- resolved
         WHEN p_old = 'active'    AND p_new = 'inactive'   THEN TRUE   -- end of affiliation

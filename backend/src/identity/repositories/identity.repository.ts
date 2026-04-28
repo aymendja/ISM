@@ -19,7 +19,7 @@ import { generateIdentityId } from '../../db/idGenerator';
  * inserts into `identities` + the correct sub-table inside a single transaction.
  * returns the newly created full profile.
  */
-export async function createIdentity( client: PoolClient, body: CreateIdentityBody ): Promise<Identity> {
+export async function createIdentity(client: PoolClient, body: CreateIdentityBody): Promise<Identity> {
   // 1. generate a unique ID using the DB counter function
   const identity_id = await generateIdentityId(client, body.identity_type, body.sub_category);
 
@@ -54,10 +54,79 @@ export async function createIdentity( client: PoolClient, body: CreateIdentityBo
   return result.rows[0];
 }
 
+/**
+ * Upgrades an identity inside an existing transaction.
+ * IMPORTANT: order is intentional to satisfy the partial unique email index:
+ * 1) mark old identity inactive (removes it from uq_identities_email_active)
+ * 2) insert new identity (can reuse the same email)
+ * 3) set upgraded_from_id on the new identity
+ */
+export async function upgradeIdentity(
+  client: PoolClient,
+  sourceIdentityId: string,
+  body: CreateIdentityBody
+): Promise<{ oldProfile: FullIdentity; newProfile: FullIdentity }> {
+  const lock = await client.query<Identity>(
+    `SELECT * FROM identities WHERE identity_id = $1 FOR UPDATE`,
+    [sourceIdentityId]
+  );
+  if (!lock.rows[0]) {
+    throw new Error('SOURCE_NOT_FOUND');
+  }
+
+  const newId = await generateIdentityId(client, body.identity_type, body.sub_category);
+
+  const reason = `Upgraded to ${body.identity_type} ${newId}`;
+  await client.query(`SELECT set_config('app.changed_by', $1, true)`, ['system']);
+  await client.query(`SELECT set_config('app.change_reason', $1, true)`, [reason]);
+
+  await client.query(
+    `UPDATE identities SET status = 'inactive'::identity_status WHERE identity_id = $1`,
+    [sourceIdentityId]
+  );
+
+  await client.query<Identity>(
+    `INSERT INTO identities
+      (identity_id, identity_type, sub_category,
+        first_name, last_name, date_of_birth, place_of_birth,
+        nationality, gender, personal_email, phone_number)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [
+      newId,
+      body.identity_type,
+      body.sub_category,
+      body.first_name.trim(),
+      body.last_name.trim(),
+      body.date_of_birth,
+      body.place_of_birth.trim(),
+      body.nationality.trim(),
+      body.gender,
+      body.personal_email.toLowerCase().trim(),
+      body.phone_number.trim(),
+    ]
+  );
+
+  if (body.detail) {
+    await insertDetail(client, body.identity_type, newId, body.detail);
+  }
+
+  await client.query(
+    `UPDATE identities SET upgraded_from_id = $1 WHERE identity_id = $2`,
+    [sourceIdentityId, newId]
+  );
+
+  const oldProfile = await getIdentityById(client, sourceIdentityId);
+  const newProfile = await getIdentityById(client, newId);
+  if (!oldProfile || !newProfile) {
+    throw new Error('Failed to load profiles after upgrade');
+  }
+  return { oldProfile, newProfile };
+}
+
 
 // read 
 /** returns the full joined profile, or null if not found. */
-export async function getIdentityById( pool: Pool | PoolClient , identity_id: string ): Promise<FullIdentity | null> {
+export async function getIdentityById(pool: Pool | PoolClient, identity_id: string): Promise<FullIdentity | null> {
 
   //  1 — fetch core row
   const coreResult = await pool.query<Identity>(
@@ -71,7 +140,7 @@ export async function getIdentityById( pool: Pool | PoolClient , identity_id: st
   const tableMap: Record<IdentityType, string> = {
     student: "students",
     faculty: "faculty",
-    staff:    "staff",
+    staff: "staff",
     external: "externals",
   };
   const table = tableMap[core.identity_type];
@@ -83,14 +152,14 @@ export async function getIdentityById( pool: Pool | PoolClient , identity_id: st
   const detail = detailResult.rows[0] ?? {};
 
   // 3 - merge: core fields first, then type-specific detail fields
-  return  { ...core, ...detail };
+  return { ...core, ...detail };
 }
 
 /** multi-param search with pagination. Returns rows + total count. */
-export async function searchIdentities( pool: Pool, query: SearchQuery ): Promise<{ rows: Identity[]; total: number }> {
+export async function searchIdentities(pool: Pool, query: SearchQuery): Promise<{ rows: Identity[]; total: number }> {
   const conditions: string[] = [];
-  const params:     unknown[] = [];
-  let   idx = 1;
+  const params: unknown[] = [];
+  let idx = 1;
 
   // joins (only added when the filter actually needs the sub-table)
   const joins: string[] = [];
@@ -98,9 +167,9 @@ export async function searchIdentities( pool: Pool, query: SearchQuery ): Promis
   // department can live in (student.department, faculty.primary_department, staff assigned_department)
   // year live in 
   // we search all three with single filter
-  const needsDeptJoin  = !!query.department;
-  const needsYearJoin  = !!query.year;
-  const needsSubJoin   = needsDeptJoin || needsYearJoin;
+  const needsDeptJoin = !!query.department;
+  const needsYearJoin = !!query.year;
+  const needsSubJoin = needsDeptJoin || needsYearJoin;
 
   if (needsSubJoin) {
     joins.push('LEFT JOIN students  s  ON i.identity_id = s.identity_id');
@@ -158,7 +227,7 @@ export async function searchIdentities( pool: Pool, query: SearchQuery ): Promis
     idx++;
   }
 
-  const joinClause  = joins.length  ? joins.join(' ')          : '';
+  const joinClause = joins.length ? joins.join(' ') : '';
   const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
   // Total count (for pagination metadata)
@@ -170,7 +239,7 @@ export async function searchIdentities( pool: Pool, query: SearchQuery ): Promis
   const total = parseInt(countResult.rows[0].count, 10);
 
   // Paginated rows
-  const limit  = Math.min(query.limit  ?? 20, 100);  // cap at 100 per page
+  const limit = Math.min(query.limit ?? 20, 100);  // cap at 100 per page
   const offset = ((query.page ?? 1) - 1) * limit;
 
   const rowResult = await pool.query<Identity>(
@@ -220,7 +289,7 @@ export async function updateIdentity(
   ];
 
   const setClauses: string[] = [];
-  const values:     unknown[]  = [];
+  const values: unknown[] = [];
   const historyRows: { field: string; old: string; neo: string }[] = [];
 
   updatable.forEach(field => {
@@ -242,18 +311,18 @@ export async function updateIdentity(
       values
     );
 
-  // Write audit history
+    // Write audit history
     for (const row of historyRows) {
       await client.query(
-      `INSERT INTO identity_history (identity_id, field_name, old_value, new_value)
+        `INSERT INTO identity_history (identity_id, field_name, old_value, new_value)
        VALUES ($1, $2, $3, $4)`,
-      [identity_id, row.field, row.old, row.neo]
+        [identity_id, row.field, row.old, row.neo]
       );
     }
 
   }
-  
-    // Update sub-table detail if provided
+
+  // Update sub-table detail if provided
   if (body.detail) {
     await updateDetail(client, current.identity_type, identity_id, body.detail);
   }
@@ -279,8 +348,8 @@ export async function changeStatus(
   changedBy: string | undefined
 ): Promise<Identity> {
   // Pass context to the trigger via session-local settings
-  await client.query(`SELECT set_config('app.changed_by',    $1, true)`, [changedBy  ?? '']);
-  await client.query(`SELECT set_config('app.change_reason', $1, true)`, [reason     ?? '']);
+  await client.query(`SELECT set_config('app.changed_by',    $1, true)`, [changedBy ?? '']);
+  await client.query(`SELECT set_config('app.change_reason', $1, true)`, [reason ?? '']);
 
   const result = await client.query<Identity>(
     `UPDATE identities SET status = $1 WHERE identity_id = $2 RETURNING *`,
@@ -327,20 +396,20 @@ async function insertDetail(
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
         [
           identity_id,
-          d.national_id_number  ?? null,
-          d.hs_diploma_type     ?? null,
-          d.hs_diploma_year     ?? null,
-          d.hs_diploma_honors   ?? null,
+          d.national_id_number ?? null,
+          d.hs_diploma_type ?? null,
+          d.hs_diploma_year ?? null,
+          d.hs_diploma_honors ?? null,
           d.program,
           d.entry_year,
-          d.academic_status     ?? 'active',
+          d.academic_status ?? 'active',
           d.faculty_name,
           d.department,
-          d.group_name          ?? null,
-          d.scholarship         ?? false,
-          d.supervisor_id       ?? null,
-          d.phd_start_date      ?? null,
-          d.phd_expected_end    ?? null,
+          d.group_name ?? null,
+          d.scholarship ?? false,
+          d.supervisor_id ?? null,
+          d.phd_start_date ?? null,
+          d.phd_expected_end ?? null,
         ]
       );
       break;
@@ -359,16 +428,16 @@ async function insertDetail(
           d.employment_category,
           d.appointment_start_date,
           d.primary_department,
-          d.secondary_departments   ?? null,
-          d.office_building         ?? null,
-          d.office_floor            ?? null,
-          d.office_room             ?? null,
-          d.phd_institution         ?? null,
-          d.research_areas          ?? null,
-          d.habilitation            ?? false,
+          d.secondary_departments ?? null,
+          d.office_building ?? null,
+          d.office_floor ?? null,
+          d.office_room ?? null,
+          d.phd_institution ?? null,
+          d.research_areas ?? null,
+          d.habilitation ?? false,
           d.contract_type,
           d.contract_start_date,
-          d.contract_end_date       ?? null,
+          d.contract_end_date ?? null,
           d.teaching_hours_per_year ?? null,
         ]
       );
@@ -390,13 +459,13 @@ async function insertDetail(
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [
           identity_id,
-          d.company_name            ?? null,
-          d.access_purpose          ?? null,
-          d.access_start_date       ?? null,
-          d.access_end_date         ?? null,
-          d.graduation_year         ?? null,
-          d.graduated_program       ?? null,
-          d.alumni_network_opt_in   ?? false,
+          d.company_name ?? null,
+          d.access_purpose ?? null,
+          d.access_start_date ?? null,
+          d.access_end_date ?? null,
+          d.graduation_year ?? null,
+          d.graduated_program ?? null,
+          d.alumni_network_opt_in ?? false,
         ]
       );
       break;
@@ -417,9 +486,9 @@ async function updateDetail(
   if (entries.length === 0) return;
 
   const tableMap: Record<string, string> = {
-    student:  'students',
-    faculty:  'faculty',
-    staff:    'staff',
+    student: 'students',
+    faculty: 'faculty',
+    staff: 'staff',
     external: 'externals',
   };
 
@@ -427,7 +496,7 @@ async function updateDetail(
   if (!table) return;
 
   // 1 — fetch the current sub-table row so we can diff old vs new
-  const  cols = entries.map(([col]) => col).join(', ');
+  const cols = entries.map(([col]) => col).join(', ');
   const currentResult = await client.query<Record<string, unknown>>(
     `SELECT ${cols} FROM ${table} WHERE identity_id = $1`,
     [identity_id]
@@ -444,7 +513,7 @@ async function updateDetail(
   if (changed.length === 0) return;  // nothing really changed,skip both UPDATE and history
 
   // 3 — run the UPDATE with only the changed fields
-  const sets   = entries.map(([col], i) => `${col} = $${i + 2}`);
+  const sets = entries.map(([col], i) => `${col} = $${i + 2}`);
   const values = entries.map(([, v]) => v);
 
   await client.query(

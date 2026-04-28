@@ -70,7 +70,7 @@ CREATE TABLE auth_accounts (
   CONSTRAINT chk_username_min_len             CHECK (char_length(trim(username)) >= 3)
 );
 
-CREATE INDEX idx_auth_accounts_username ON auth_account (username);
+CREATE INDEX idx_auth_accounts_username ON auth_accounts (username);
 CREATE INDEX idx_auth_accounts_locked   ON auth_accounts (is_locked) WHERE is_locked = TRUE;
 
 

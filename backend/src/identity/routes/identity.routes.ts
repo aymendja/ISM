@@ -11,6 +11,7 @@ export function buildIdentityRouter(controller: IdentityController): Router {
   // │  ROUTE TABLE                                                            │
   // │                                                                         │
   // │  POST   /api/identities                  Create new identity            │
+  // │  POST   /api/identities/:id/upgrade      Upgrade to a new role/type     │
   // │  GET    /api/identities                  Search / list identities       │
   // │  GET    /api/identities/:id              Get full profile               │
   // │  PATCH  /api/identities/:id              Update core/detail fields      │
@@ -19,14 +20,15 @@ export function buildIdentityRouter(controller: IdentityController): Router {
   // │  GET    /api/identities/:id/status-history  Status transition log       │
   // └─────────────────────────────────────────────────────────────────────────┘
 
-  router.post  ('/',                      controller.create);
-  router.get   ('/',                      controller.search);
-  router.get   ('/:id',                   controller.getById);
-  router.patch ('/:id',                   controller.update);
-  router.patch ('/:id/status',            controller.changeStatus);
-  router.get   ('/:id/history',           controller.getHistory);
-  router.get   ('/:id/status-history',    controller.getStatusHistory);
-  router.delete('/:id',    controller.delete);
+  router.post('/', controller.create);
+  router.get('/', controller.search);
+  router.post('/:id/upgrade', controller.upgrade);
+  router.get('/:id', controller.getById);
+  router.patch('/:id', controller.update);
+  router.patch('/:id/status', controller.changeStatus);
+  router.get('/:id/history', controller.getHistory);
+  router.get('/:id/status-history', controller.getStatusHistory);
+  router.delete('/:id', controller.delete);
 
   return router;
 }
