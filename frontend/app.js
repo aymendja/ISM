@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSearchPage();
   initCreatePage();
   initLookupPage();
+  initUpgradePage();
 
   /* ── Navigation ── */
   document.querySelectorAll('.nav-item').forEach(item => {

@@ -439,6 +439,22 @@ tbody tr:last-child { border-bottom:none; }
 }
 .error-box.show { display:block; }
 
+.upgrade-success-banner {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.upgrade-result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 /* ─── RESPONSIVE ─────────────────────────── */
 @media (max-width:1000px) { .filters-grid{grid-template-columns:1fr 1fr} .filters-row2{grid-template-columns:1fr 1fr 1fr} }
 @media (max-width:900px) {
@@ -458,6 +474,7 @@ tbody tr:last-child { border-bottom:none; }
   .filters-grid,.filters-row2,.form-grid{grid-template-columns:1fr}
   .form-group.span2{grid-column:span 1}
   .profile-grid{grid-template-columns:1fr 1fr}
+  .upgrade-result-grid{grid-template-columns:1fr}
 }
 
 /* ─── STATS BAR ─────────────────────────── */

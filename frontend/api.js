@@ -28,6 +28,7 @@ const api = {
   getById(id)               { return api.request('GET',    `/api/identities/${id}`); },
   search(params)            { return api.request('GET',    `/api/identities?${new URLSearchParams(params)}`); },
   update(id, body)          { return api.request('PATCH',  `/api/identities/${id}`, body); },
+  upgrade(id, body)         { return api.request('POST',   `/api/identities/${id}/upgrade`, body); },
   changeStatus(id, body)    { return api.request('PATCH',  `/api/identities/${id}/status`, body); },
   remove(id)                { return api.request('DELETE', `/api/identities/${id}`); },
   getHistory(id)            { return api.request('GET',    `/api/identities/${id}/history`); },
