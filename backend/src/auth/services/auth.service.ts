@@ -11,6 +11,7 @@ import { AUTH_CONFIG } from '../../config/auth.config';
 import { AuthRepository } from '../repositories/auth.repository';
 import { PasswordService  } from './password.services';
 import { MFAService } from './mfa.services';
+import type { EmailSender } from './mfa.services';
 import { SessionService } from './session.services';
 import { AuditService } from './audit.services';
 
@@ -33,6 +34,7 @@ export class AuthService {
     private readonly repo: AuthRepository,
     private readonly passwordService: PasswordService,
     private readonly mfaService: MFAService,
+    private readonly emailSender: EmailSender,
     private readonly sessionService: SessionService,
     private readonly auditService: AuditService,
   ) {}
@@ -139,6 +141,19 @@ export class AuthService {
       );
 
       await this.auditService.loginFailed(username, 'invalid_password', ip_address, user_agent, account.identity_id) 
+
+      if (newFailCount === 2) {
+        const identityCtx = await this.repo.getIdentityContext(account.identity_id);
+        if (identityCtx?.personal_email) {
+          this.emailSender
+            .sendLoginWarning(
+              identityCtx.personal_email,
+              account.username,
+              AUTH_CONFIG.password.maxFailedAttempts - newFailCount,
+            )
+            .catch(console.error)
+        }
+      }
 
       if (shouldLock) { 
         await this.auditService.accountLocked(account.identity_id, username, lockedUntil!, ip_address)
@@ -444,6 +459,13 @@ export class AuthService {
     await this.sessionService.revokeAllSessions(identity_id);
     await this.auditService.passwordChanged(identity_id, account.username, ip_address);
 
+    const identity = await this.repo.getIdentityContext(identity_id);
+    if (identity?.personal_email) {
+      this.emailSender
+        .sendPasswordChangeNotification(identity.personal_email, account.username, false)
+        .catch(console.error)
+    }
+
   }
 
   async logout(identity_id: string, jti: string): Promise<void> {
@@ -526,6 +548,13 @@ export class AuthService {
 
     await this.sessionService.revokeAllSessions(target_identity_id);
     await this.auditService.passwordChanged(target_identity_id, account.username);
+
+    const identity = await this.repo.getIdentityContext(target_identity_id);
+    if (identity?.personal_email) {
+      this.emailSender
+        .sendPasswordChangeNotification(identity.personal_email, account.username, true)
+        .catch(console.error)
+    }
   }
 
   private async pool_updateFirstLogin(identity_id: string, value: boolean): Promise<void> {

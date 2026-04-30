@@ -11,7 +11,12 @@ import { AUTH_CONFIG } from '../../config/auth.config';
 import { AuthRepository } from '../repositories/auth.repository';
 import { AuthError, TOTPSetupData } from '../types/auth.types';
 
-import { EmailSender } from '../../config/email.sender';
+export interface EmailSender {
+  sendOTP(to: string, otp: string, expiryMinutes: number): Promise<void>
+  sendTemporaryPassword(to: string, username: string, tempPassword: string): Promise<void>
+  sendPasswordChangeNotification(to: string, username: string, changedByAdmin?: boolean): Promise<void>
+  sendLoginWarning(to: string, username: string, attemptsRemaining: number): Promise<void>
+}
 
 
 export class MFAService {

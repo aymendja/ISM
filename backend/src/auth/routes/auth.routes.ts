@@ -51,6 +51,7 @@ export function createAuthRouter(pool: Pool, emailSender: EmailSender): Router {
     repo,
     passwordService,
     mfaService,
+    emailSender,
     sessionService,
     auditService,
   );

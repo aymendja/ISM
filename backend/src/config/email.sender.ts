@@ -1,5 +1,6 @@
 
 import nodemailer from 'nodemailer';
+import type { EmailSender as EmailSenderContract } from '../auth/services/mfa.services';
 
 
 const SMTP_CONFIG = {
@@ -11,7 +12,7 @@ const SMTP_CONFIG = {
 }
 
 
-export class EmailSender  {
+export class EmailSender implements EmailSenderContract {
   
   private readonly transporter;
 
@@ -52,6 +53,34 @@ export class EmailSender  {
       subject: 'university account has been created',
       text:   this.tempPasswordText(username, tempPassword),
       html:   this.tempPasswordHtml(username, tempPassword), 
+    })
+  }
+
+  async sendPasswordChangeNotification(
+    to: string,
+    username: string,
+    changedByAdmin: boolean = false,
+  ): Promise<void> {
+    await this.transporter.sendMail({
+      from: SMTP_CONFIG.from,
+      to,
+      subject: 'Password changed on your account',
+      text: this.passwordChangedText(username, changedByAdmin),
+      html: this.passwordChangedHtml(username, changedByAdmin),
+    })
+  }
+
+  async sendLoginWarning(
+    to: string,
+    username: string,
+    attemptsRemaining: number,
+  ): Promise<void> {
+    await this.transporter.sendMail({
+      from: SMTP_CONFIG.from,
+      to,
+      subject: 'Warning: failed login attempt on your account',
+      text: this.loginWarningText(username, attemptsRemaining),
+      html: this.loginWarningHtml(username, attemptsRemaining),
     })
   }
 
@@ -138,6 +167,68 @@ export class EmailSender  {
       </div>
       <p style="margin:0;color:#6b7280;font-size:13px">
         Do not share this email with anyone.
+      </p>
+      ${this.htmlFooter()}
+    `;
+  }
+
+  private passwordChangedText(username: string, changedByAdmin: boolean = false): string {
+    const changeMessage = changedByAdmin
+      ? 'Your password was reset by an administrator. You will be required to set a new password on your next login.'
+      : 'Your university account password was just changed.'
+
+    return [
+      `Hello ${username},`,
+      '',
+      changeMessage,
+      '',
+      'If you did not expect this change, contact IT support immediately.',
+      '',
+      'University IT Security',
+    ].join('\n')
+  }
+
+  private passwordChangedHtml(username: string, changedByAdmin: boolean = false): string {
+    const changeMessage = changedByAdmin
+      ? 'Your password was reset by an administrator. You will be required to set a new password on your next login.'
+      : 'Your university account password was just changed.'
+
+    return `
+      ${this.htmlHeader()}
+      <h2 style="margin:0 0 8px">Password update notice</h2>
+      <p style="margin:0 0 16px">Hello <strong>${this.esc(username)}</strong>,</p>
+      <p style="margin:0 0 16px">${changeMessage}</p>
+      <p style="margin:0;color:#6b7280;font-size:14px">
+        If you did not expect this change, contact IT support immediately.
+      </p>
+      ${this.htmlFooter()}
+    `;
+  }
+
+  private loginWarningText(username: string, attemptsRemaining: number): string {
+    return [
+      `Hello ${username},`,
+      '',
+      'A failed login attempt was detected on your account.',
+      `You have ${attemptsRemaining} attempt(s) remaining before your account is locked.`,
+      '',
+      'If this was not you, contact IT support immediately.',
+      '',
+      'University IT Security',
+    ].join('\n')
+  }
+
+  private loginWarningHtml(username: string, attemptsRemaining: number): string {
+    return `
+      ${this.htmlHeader()}
+      <h2 style="margin:0 0 8px">Failed login warning</h2>
+      <p style="margin:0 0 16px">Hello <strong>${this.esc(username)}</strong>,</p>
+      <p style="margin:0 0 12px">A failed login attempt was detected on your account.</p>
+      <div style="background:#fef2f2;border-left:4px solid #dc2626;padding:12px 16px;border-radius:4px;margin-bottom:16px">
+        You have <strong>${attemptsRemaining} attempt(s)</strong> remaining before your account is locked.
+      </div>
+      <p style="margin:0;color:#6b7280;font-size:14px">
+        If this was not you, contact IT support immediately.
       </p>
       ${this.htmlFooter()}
     `;
